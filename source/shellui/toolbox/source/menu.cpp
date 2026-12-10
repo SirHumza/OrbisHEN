@@ -29,52 +29,16 @@ along with this program; see the file COPYING. If not, see
 #include "shellui_hooks.h"
 #include "toolbox_internal.h"
 
-#ifdef __PROSPERO__
-static void select_row_page(const char *page);
-static void note_row(const char *id, float pitch);
-#endif
 
 namespace {
-#ifdef __PROSPERO__
-
-struct LinkedPage {
-  const char *id;
-  const char *file;
-};
-
-constexpr LinkedPage linked_pages[] = {
-    {"id_pkg_installer", "pkg_installer.xml"},
-    {"id_pkg_queue", "pkg_queue.xml"},
-    {"id_payloads", "payloads.xml"},
-    {"id_payload_list", "payload_list.xml"},
-    {"id_auto_payloads", "auto_payloads.xml"},
-    {"id_plugins", "plugins.xml"},
-    {"id_cheats", "cheats.xml"},
-    {"id_config", "config.xml"},
-};
-
-struct RowSlot {
-  std::string id;
-  float pitch;
-};
-
-std::map<std::string, std::vector<RowSlot>> row_pages;
-std::string current_row_page;
-
-#endif
 
 const char *linked_file(const char *id) {
-  if (!strcmp(id, "id_nexhen_debug_settings"))
+  if (!strcmp(id, "id_orbishen_debug_settings"))
     return kDebugSettingsFile;
 
   if (!strcmp(id, "id_overlay_order"))
     return kOverlayOrderFile;
 
-#ifdef __PROSPERO__
-  for (const LinkedPage &page : linked_pages)
-    if (!strcmp(page.id, id))
-      return page.file;
-#endif
 
   return nullptr;
 }
@@ -82,9 +46,6 @@ const char *linked_file(const char *id) {
 std::string fan_reset_text() {
 #ifdef __ORBIS__
   unsigned stock = __atomic_load_n(&api->fan_stock, __ATOMIC_ACQUIRE);
-#endif
-#ifdef __PROSPERO__
-  unsigned stock = (unsigned)config_integer("fan.stock", 0);
 #endif
 
   if (stock >= FAN_TARGET_MIN && stock <= FAN_TARGET_MAX)
@@ -122,7 +83,7 @@ void append_item(XMLDocument &doc, XMLElement *list, const ToolboxItem &item,
   const char *file = linked_file(item.id);
   bool section = !strcmp(item.type, "setting_list");
   bool dropdown = !strcmp(item.type, "list");
-  bool gated = !strcmp(item.id, "id_nexhen_debug_settings") &&
+  bool gated = !strcmp(item.id, "id_orbishen_debug_settings") &&
                !number_setting(SHELLUI_NUMBER_DEBUG_WARNED);
 
   if (gated)
@@ -140,12 +101,6 @@ void append_item(XMLDocument &doc, XMLElement *list, const ToolboxItem &item,
     return;
   }
 
-#ifdef __PROSPERO__
-  if (gated) {
-    element->SetAttribute("confirm", kDebugNoticeText);
-    element->SetAttribute("confirm_phrase", "OK");
-  }
-#endif
 
   if (!strcmp(item.id, "id_services"))
     element->SetAttribute("initial_focus_to", "id_config_services_elfldr");
@@ -173,10 +128,6 @@ void append_item(XMLDocument &doc, XMLElement *list, const ToolboxItem &item,
                                        ? overlay_choice_value(item.id)
                                        : 0);
 #endif
-#ifdef __PROSPERO__
-  if (!strcmp(item.type, "toggle_switch"))
-    element->SetAttribute("value", "0");
-#endif
 
   append_about_page(doc, element, item.id);
 
@@ -201,27 +152,15 @@ void append_page(XMLDocument &doc, XMLElement *list, const char *page) {
   if (!strcmp(page, "id_payload_list") || !strcmp(page, "id_auto_payloads"))
     append_payloads(doc, list, !strcmp(page, "id_auto_payloads"));
 
-#ifdef __PROSPERO__
-  const char *tracked = !strcmp(page, "id_config")                  ? "root"
-                        : !strcmp(page, "id_config_overlay_colors") ? "colors"
-                        : !strcmp(page, "id_system")                ? "system"
-                                                                    : nullptr;
-#endif
 
   for (const ToolboxItem &item : toolbox_items) {
     if (strcmp(page, item.parent))
       continue;
 
-    if (!strcmp(item.id, "id_nexhen_debug_settings") &&
+    if (!strcmp(item.id, "id_orbishen_debug_settings") &&
         number_setting(SHELLUI_NUMBER_DEBUG_MENU) == SHELLUI_DEBUG_MENU_OFF)
       continue;
 
-#ifdef __PROSPERO__
-    if (tracked) {
-      select_row_page(tracked);
-      note_row(item.id, icon_for(item) ? kRowPitchTall : kRowPitchCompact);
-    }
-#endif
 
     append_item(doc, list, item, list_value);
   }
@@ -286,7 +225,7 @@ std::string settings_root_xml(const std::string &stock) {
        row = row->NextSiblingElement()) {
     const char *id = row->Attribute("id");
 
-    if (id && !strcmp(id, "id_nexhen_toolbox_link"))
+    if (id && !strcmp(id, "id_orbishen_toolbox_link"))
       return {};
 
     if (id && !strcmp(id, "debug_settings"))
@@ -295,10 +234,10 @@ std::string settings_root_xml(const std::string &stock) {
 
   XMLElement *link = doc.NewElement("link");
 
-  link->SetAttribute("id", "id_nexhen_toolbox_link");
+  link->SetAttribute("id", "id_orbishen_toolbox_link");
   link->SetAttribute("title", TOOLBOX_TITLE);
   link->SetAttribute("icon", LOGO_URI);
-  link->SetAttribute("file", "nexhen_toolbox.xml");
+  link->SetAttribute("file", "orbishen_toolbox.xml");
 
   if (debug) {
     list->InsertAfterChild(debug, link);
@@ -319,7 +258,7 @@ std::string settings_root_xml(const std::string &stock) {
 std::string build_toolbox_xml() {
   XMLDocument doc;
   XMLElement *list =
-      begin_settings_doc(doc, "id_nexhen_toolbox", TOOLBOX_TITLE);
+      begin_settings_doc(doc, "id_orbishen_toolbox", TOOLBOX_TITLE);
 
   list->SetAttribute("icon", LOGO_URI);
   list->SetAttribute("initial_focus_to", "id_pkg_installer");
@@ -407,149 +346,3 @@ bool toolbox_page_rows(const std::string &page, std::vector<ToolboxRow> &rows,
 
 #endif
 
-#ifdef __PROSPERO__
-
-static void reset_rows() {
-  row_pages.clear();
-  current_row_page = "root";
-}
-
-static void select_row_page(const char *page) { current_row_page = page; }
-
-static void note_row(const char *id, float pitch) {
-  row_pages[current_row_page].push_back({id, pitch});
-}
-
-float row_offset(const std::string &id) {
-  for (const auto &page : row_pages) {
-    const std::vector<RowSlot> &rows = page.second;
-    float y = 0.0f;
-
-    for (size_t i = 0; i < rows.size(); i++) {
-      if (rows[i].id == id)
-        return y;
-
-      if (i + 1 < rows.size())
-        y += (rows[i].pitch + rows[i + 1].pitch) / 2.0f;
-    }
-  }
-
-  return -1.0f;
-}
-
-static void build_page(std::string &xml_string, const char *page,
-                       const char *root_id, const char *title) {
-  XMLDocument doc;
-  XMLElement *list = begin_settings_doc(doc, root_id, title);
-
-  if (!*page)
-    list->SetAttribute("initial_focus_to", "id_pkg_installer");
-
-  append_page(doc, list, page);
-
-  xml_string = print_settings_doc(doc);
-}
-
-void generate_toolbox_xml(std::string &xml_string) {
-  build_page(xml_string, "", "id_debug_settings", TOOLBOX_TITLE);
-}
-
-void generate_pkg_installer_xml(std::string &xml_string) {
-  build_page(xml_string, "id_pkg_installer", "id_package_installer",
-             item_for("id_pkg_installer").title);
-}
-
-void generate_pkg_queue_xml(std::string &xml_string) {
-  build_page(xml_string, "id_pkg_queue", "id_pkg_queue",
-             item_for("id_pkg_queue").title);
-}
-
-void generate_payloads_menu_xml(std::string &xml_string) {
-  build_page(xml_string, "id_payloads", "id_payloads",
-             item_for("id_payloads").title);
-}
-
-void generate_payloads_xml(std::string &xml_string, bool auto_load) {
-  const char *page = auto_load ? "id_auto_payloads" : "id_payload_list";
-
-  build_page(xml_string, page, page, item_for(page).title);
-}
-
-void generate_plugins_xml(std::string &xml_string) {
-  build_page(xml_string, "id_plugins", "id_plugins",
-             item_for("id_plugins").title);
-}
-
-void generate_cheats_xml(std::string &xml_string, bool shortcut) {
-  build_page(xml_string, "id_cheats",
-             shortcut ? "id_debug_settings" : "id_cheats",
-             cheat_page_title().c_str());
-}
-
-void generate_config_xml(std::string &xml_string) {
-  reset_rows();
-  build_page(xml_string, "id_config", "id_config", item_for("id_config").title);
-}
-
-static void set_root_list_id(std::string &xml, const char *root_id) {
-  size_t list = xml.find("<setting_list ");
-
-  if (list == std::string::npos)
-    return;
-
-  size_t open = xml.find("id=\"", list);
-
-  if (open == std::string::npos)
-    return;
-
-  open += 4;
-
-  size_t close = xml.find('"', open);
-
-  if (close == std::string::npos)
-    return;
-
-  xml.replace(open, close - open, root_id);
-}
-
-std::string build_toolbox_page_xml(const std::string &page) {
-  std::string xml;
-
-  if (page == kFolderPickPage)
-    xml = folder_pick_xml();
-  else if (page == kFolderEditPage)
-    xml = folder_sort_xml();
-  else if (page == "payloads")
-    generate_payloads_menu_xml(xml);
-  else if (page == "plugins")
-    generate_plugins_xml(xml);
-  else if (page == "cheats")
-    generate_cheats_xml(xml, true);
-  else if (page == "pkg")
-    generate_pkg_installer_xml(xml);
-  else if (page == "config")
-    generate_config_xml(xml);
-  else
-    return "";
-
-  set_root_list_id(xml, "id_debug_settings");
-
-  return xml;
-}
-
-std::string build_toolbox_xml_for_root(const char *root_id) {
-  std::string xml_string;
-
-  generate_toolbox_xml(xml_string);
-
-  static const char *root_attr = "id=\"id_debug_settings\"";
-  size_t pos = xml_string.find(root_attr);
-
-  if (pos != std::string::npos)
-    xml_string.replace(pos, strlen(root_attr),
-                       "id=\"" + std::string(root_id) + "\"");
-
-  return xml_string;
-}
-
-#endif

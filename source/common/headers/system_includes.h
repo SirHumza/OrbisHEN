@@ -63,13 +63,6 @@ along with this program; see the file COPYING. If not, see
 #include <ps4/nid.h>
 #endif
 
-#ifdef __PROSPERO__
-#include <ps5/kernel.h>
-#include <ps5/klog.h>
-#include <ps5/nid.h>
-#include <ps5/payload.h>
-#endif
-
 #include "nineS.hpp"
 
 #include "ptrace.h"

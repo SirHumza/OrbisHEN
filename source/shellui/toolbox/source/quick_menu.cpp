@@ -34,19 +34,19 @@ along with this program; see the file COPYING. If not, see
 #ifdef __ORBIS__
 
 static constexpr char quickmenu_namespace[] = "Sce.Vsh.ShellUI.QuickMenu";
-static constexpr char quickmenu_id[] = "nexhen_quickmenu";
+static constexpr char quickmenu_id[] = "orbishen_quickmenu";
 
 struct QuickMenuEntry {
   const char *id, *title, *section, *page;
 };
 
 static constexpr QuickMenuEntry quickmenu_entries[] = {
-    {"nexhen_quickmenu_toolbox", "Toolbox", "toolbox", "id_nexhen_toolbox"},
-    {"nexhen_quickmenu_payloads", "Payloads", "payloads", "id_payloads"},
-    {"nexhen_quickmenu_plugins", "Plugins", "plugins", "id_plugins"},
-    {"nexhen_quickmenu_cheats", "Cheats", "cheats", "id_cheats"},
-    {"nexhen_quickmenu_pkg", "Package Installer", "pkg", "id_pkg_installer"},
-    {"nexhen_quickmenu_config", "Configuration", "config", "id_config"},
+    {"orbishen_quickmenu_toolbox", "Toolbox", "toolbox", "id_orbishen_toolbox"},
+    {"orbishen_quickmenu_payloads", "Payloads", "payloads", "id_payloads"},
+    {"orbishen_quickmenu_plugins", "Plugins", "plugins", "id_plugins"},
+    {"orbishen_quickmenu_cheats", "Cheats", "cheats", "id_cheats"},
+    {"orbishen_quickmenu_pkg", "Package Installer", "pkg", "id_pkg_installer"},
+    {"orbishen_quickmenu_config", "Configuration", "config", "id_config"},
 };
 
 static unsigned quickmenu_list_hook, quickmenu_submenu_hook;
@@ -63,7 +63,7 @@ const char *toolbox_page(const std::string &section) {
     if (section == entry.section)
       return entry.page;
 
-  return "id_nexhen_toolbox";
+  return "id_orbishen_toolbox";
 }
 
 static bool quick_menu_toolbox_focused(MonoObject *panel) {
@@ -317,7 +317,7 @@ void update_quick_menu() {
   char uri[192];
 
   snprintf(uri, sizeof(uri),
-           "pssettings:play?mode=settings&function=nexhen_toolbox&section=%s",
+           "pssettings:play?mode=settings&function=orbishen_toolbox&section=%s",
            quickmenu_pending->section);
   quickmenu_pending = nullptr;
 

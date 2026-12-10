@@ -28,9 +28,6 @@ along with this program; see the file COPYING. If not, see
 #include "helpers.h"
 #include "toolbox_internal.h"
 
-#ifdef __PROSPERO__
-std::vector<pkg_file_ident> plugin_rule_rows;
-#endif
 
 namespace {
 constexpr size_t kMaxTitleRows = 300;
@@ -53,10 +50,6 @@ bool plugin_files(std::vector<PluginFile> &files) {
 
   XMLElement *root = catalogue.FirstChildElement("plugins");
 
-#ifdef __PROSPERO__
-  std::vector<plugin_binding> bindings = plugin_bindings();
-  std::string running = app_tid();
-#endif
 
   for (XMLElement *entry = root ? root->FirstChildElement("plugin") : nullptr;
        entry; entry = entry->NextSiblingElement("plugin")) {
@@ -82,31 +75,6 @@ bool plugin_files(std::vector<PluginFile> &files) {
          entry->BoolAttribute("loaded"), false,
          entry->BoolAttribute("auto_all"),
          split_titles(entry->Attribute("auto_titles"))});
-#endif
-#ifdef __PROSPERO__
-    const plugin_binding *binding = plugin_for(bindings, name);
-    std::vector<std::string> auto_titles = plugin_auto_titles(binding);
-    bool autoload = !auto_titles.empty();
-    bool auto_all = false;
-    std::string automatic = plugin_auto_text(binding);
-    std::string second_title = autoload
-                                   ? "Loads automatically with " + automatic
-                                   : "Load into the running game";
-
-    if (!plugin_allows(binding, running))
-      second_title += " · only for " + plugin_titles(binding);
-
-    for (auto title = auto_titles.begin(); title != auto_titles.end();) {
-      if (*title == kPluginEveryTitle) {
-        auto_all = true;
-        title = auto_titles.erase(title);
-      } else {
-        ++title;
-      }
-    }
-
-    files.push_back({name, path, second_title + where, false, autoload,
-                     auto_all, auto_titles});
 #endif
   }
 
@@ -199,9 +167,6 @@ void append_title_plugins(XMLDocument &doc, XMLElement *list,
   bool known = plugin_files(files);
   size_t count = 0;
 
-#ifdef __PROSPERO__
-  plugin_rule_rows.clear();
-#endif
 
   for (const PluginFile &file : files) {
     if (count >= kMaxRows)
@@ -222,9 +187,6 @@ void append_title_plugins(XMLDocument &doc, XMLElement *list,
             "plugins")
         ->SetAttribute("value", on ? "1" : "0");
 
-#ifdef __PROSPERO__
-    plugin_rule_rows.push_back({id, file.name, scope});
-#endif
 
     count++;
   }
@@ -244,9 +206,6 @@ void append_plugins(XMLDocument &doc, XMLElement *list) {
   if (open)
     add_label(doc, list, "id_plugin_target",
               "Running game: " + running_title_id());
-#endif
-#ifdef __PROSPERO__
-  xml_files.clear();
 #endif
 
   std::vector<PluginFile> files;
@@ -280,10 +239,6 @@ void append_plugins(XMLDocument &doc, XMLElement *list) {
             "plugins")
         ->SetAttribute("value", enabled ? "1" : "0");
 
-#ifdef __PROSPERO__
-    xml_files.push_back({true, id, file.name, parent_dir(file.path),
-                         parent_dir(file.path) + "/" + file.name, false});
-#endif
 
     count++;
   }
@@ -301,9 +256,6 @@ std::vector<InstalledTitle> read_title_list() {
 
 #ifdef __ORBIS__
   const std::string xml = plugin_catalogue_copy();
-#endif
-#ifdef __PROSPERO__
-  const std::string xml = daemon_list(LIST_PLUGINS);
 #endif
 
   catalogue.Parse(xml.c_str());

@@ -17,8 +17,7 @@ along with this program; see the file COPYING. If not, see
 <http://www.gnu.org/licenses/>.
 */
 
-/* The /dev/icc_fan interface comes from drakmor's fan_target (PS5) and
- * Scene-Collective/ps4-fan-threshold (PS4). */
+/* The /dev/icc_fan interface comes from Scene-Collective/ps4-fan-threshold (PS4). */
 
 #include "config.h"
 #include "daemon.h"
@@ -29,13 +28,7 @@ along with this program; see the file COPYING. If not, see
 #include <sys/ioctl.h>
 #include <time.h>
 
-#ifdef __ORBIS__
 #define FAN_OPEN_FLAGS O_RDONLY
-#endif
-
-#ifdef __PROSPERO__
-#define FAN_OPEN_FLAGS 0x10002
-#endif
 
 #define FAN_GET_AUTOSERVO 0xC01C8F08UL
 #define FAN_SET_AUTOSERVO 0xC01C8F07UL

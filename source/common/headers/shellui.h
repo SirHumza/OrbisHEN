@@ -360,12 +360,6 @@ bool adopt_shellui();
 
 #endif
 
-#ifdef __PROSPERO__
-
-#define SHELLUI_TID "NPXS40087"
-#define DISC_PLAYER_TID "NPXS40140"
-
-#endif
 
 #ifdef __cplusplus
 int launch_by_uri(const char *uri);

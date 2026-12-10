@@ -33,10 +33,6 @@ along with this program; see the file COPYING. If not, see
 #include "overlay_internal.h"
 #include <time.h>
 
-#ifdef __PROSPERO__
-#include <sys/ioctl.h>
-#include <sys/statvfs.h>
-#endif
 
 using namespace overlay_detail;
 
@@ -132,16 +128,6 @@ std::string net_text(int code) {
 
   return text;
 #endif
-#ifdef __PROSPERO__
-  SceNetCtlInfo info{};
-
-  if (sceNetCtlGetInfo(code, &info) < 0)
-    return "";
-
-  const char *text = (const char *)info._pad;
-
-  return std::string(text, strnlen(text, sizeof(info._pad) - 1));
-#endif
 }
 
 std::string system_name_text() {
@@ -171,9 +157,6 @@ MonoObject *scene_root(const char *path) {
 #ifdef __ORBIS__
   MonoClass *klass = mono_object_get_class(scene.get());
 #endif
-#ifdef __PROSPERO__
-  MonoClass *klass = pui_class(pui_ui2, "Scene");
-#endif
 
   return Get_Property<MonoObject *>(klass, scene.get(), "RootWidget");
 }
@@ -189,33 +172,6 @@ OverlaySettings overlay_settings() {
 
   settings.order = shellui_number_value(SHELLUI_NUMBER_ORDER);
   settings.text_size = shellui_number_value(SHELLUI_NUMBER_TEXT_SIZE);
-#endif
-#ifdef __PROSPERO__
-  config_map values = read_config();
-
-  for (const ShellUISetting &setting : shellui_settings)
-    if (config_flag(values, setting.key))
-      settings.options |= setting.bit;
-
-  for (unsigned i = 0; i < SHELLUI_COLOR_COUNT; i++) {
-    int maximum = (int)shellui_integer_settings[i].maximum;
-    int value = config_number(values, shellui_integer_settings[i].key,
-                              (int)shellui_integer_default(i));
-
-    settings.colors[i] = value < 0 ? 0 : value > maximum ? maximum : value;
-  }
-
-  auto number = [&](unsigned index) {
-    const ShellUINumber &entry = shellui_numbers[index];
-    const int fallback = config_default_number(entry.key);
-    int value = config_number(values, entry.key, fallback);
-
-    return value < 0 || (unsigned)value > entry.maximum ? (unsigned)fallback
-                                                        : (unsigned)value;
-  };
-
-  settings.order = number(SHELLUI_NUMBER_ORDER);
-  settings.text_size = number(SHELLUI_NUMBER_TEXT_SIZE);
 #endif
 
   return settings;
@@ -442,29 +398,11 @@ bool attach(uint32_t &handle, MonoObject *widget) {
 }
 }
 
-#ifdef __PROSPERO__
-
-namespace {
-void remove_own_widgets(MonoObject *root) {
-  for (const OverlayItem &item : overlay_items) {
-    remove_named(root, item.caption_id);
-    remove_named(root, item.value_id);
-  }
-
-  remove_named(root, kPanelId);
-  remove_named(root, kAccentId);
-}
-}
-
-#endif
 
 namespace {
 bool build_widgets(MonoObject *root, const OverlaySettings &settings) {
   const unsigned *c = settings.colors;
 
-#ifdef __PROSPERO__
-  remove_own_widgets(root);
-#endif
 
   game_root = keep(root);
   built_text_size = settings.text_size < kTextSizes ? settings.text_size : 1;
@@ -552,22 +490,6 @@ void place(MonoClass *klass, uint32_t handle, float x, float y) {
 }
 }
 
-#ifdef __PROSPERO__
-
-void remove_named(MonoObject *root, const char *name) {
-  for (int pass = 0; pass < 4; pass++) {
-    MonoObject *child =
-        Invoke<MonoObject *>(pui_img, widget_class(), root, "FindWidgetByName",
-                             mono_string_new(Root_Domain, name));
-
-    if (!child)
-      return;
-
-    Invoke<void>(pui_img, widget_class(), child, "RemoveFromParent");
-  }
-}
-
-#endif
 
 const char *overlay_row_title(unsigned row) {
   return row < kReadingCount ? overlay_items[row].name : "";
@@ -1064,18 +986,3 @@ void update_game_overlay() {
   }
 }
 
-#ifdef __PROSPERO__
-
-void *overlay_thread(void *) {
-  while (true) {
-    timespec now{};
-
-    clock_gettime(CLOCK_MONOTONIC, &now);
-    sample_overlay(now.tv_sec);
-    sleep(1);
-  }
-
-  return nullptr;
-}
-
-#endif

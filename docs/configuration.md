@@ -16,44 +16,40 @@ along with this program; see the file COPYING. If not, see
 <http://www.gnu.org/licenses/>.
 -->
 
-# nexHEN files
+# OrbisHEN files
 
-Everything nexHEN keeps is in `/data/nexHEN/`. The toolbox writes these files for you, so you never have to touch them. Edit them by hand over FTP only if you want to; a missing file is created again with its defaults.
+Everything OrbisHEN keeps is in `/data/OrbisHEN/`. The toolbox writes these files for you, so you never have to touch them. Edit them by hand over FTP only if you want to; a missing file is created again with its defaults.
 
 - [Folder layout](#folder-layout)
-- [Where nexHEN looks for files](#where-nexhen-looks-for-files)
+- [Where OrbisHEN looks for files](#where-orbishen-looks-for-files)
 - [config.ini](#configini)
 - [payloads.ini](#payloadsini)
 - [plugins.ini](#pluginsini)
-- [folders.json](#foldersjson-ps5)
 
 ## Folder layout
 
 ```text
-nexHEN/
+OrbisHEN/
 ├── config.ini      every toolbox setting
 ├── payloads.ini    payload order and autoload
 ├── plugins.ini     plugin rules per title
-├── folders.json    home folders (PS5)
 ├── payloads/       your payloads
 ├── plugins/        your plugins
 ├── pkgs/           packages for the installer
 └── cheats/         downloaded cheats
 ```
 
-## Where nexHEN looks for files
+## Where OrbisHEN looks for files
 
 Payloads, plugins and packages are found in several places, so you can keep them on a USB drive.
 
 | Kind | Folders searched, in order | Files |
 | --- | --- | --- |
-| Payloads | `/data/nexHEN/payloads`, `/data/nexHEN/plugins`, `/data/payloads`, `payloads` on each drive | PS4: `.elf`, `.bin` · PS5: `.elf`, `.self` |
-| Plugins | `/data/nexHEN/plugins`, `/data/plugins`, `plugins` on each drive | `.prx`, `.sprx`, `.elf`, `.self` |
-| Packages | `/data/nexHEN/pkgs`, `/data/pkgs`, the root of each drive and `pkgs` on each drive | `.pkg` |
+| Payloads | `/data/OrbisHEN/payloads`, `/data/OrbisHEN/plugins`, `/data/payloads`, `payloads` on each drive | PS4: `.elf`, `.bin` |
+| Plugins | `/data/OrbisHEN/plugins`, `/data/plugins`, `plugins` on each drive | `.prx`, `.sprx`, `.elf`, `.self` |
+| Packages | `/data/OrbisHEN/pkgs`, `/data/pkgs`, the root of each drive and `pkgs` on each drive | `.pkg` |
 
 "Each drive" means `/mnt/usb0` to `/mnt/usb7` and `/mnt/ext0` to `/mnt/ext7`. Each drive gets its own page in the Package Installer, listing packages from its root and its `pkgs` folder. `payload.bin` and `eboot.bin` are never listed as payloads.
-
-On PS5, payloads installed with [Payload Manager](https://github.com/itsPLK/ps5-payload-manager) are found too, in `/data/pldmgr/payloads/repo` and `/data/pldmgr/payloads/local`. They are searched after every folder above. A payload is known by its file name, so a file in an earlier folder wins over a Payload Manager copy with the same name. Loading one at startup in nexHEN is separate from Payload Manager's own autoload; turn on only one of them for each payload, or it starts twice.
 
 ## config.ini
 
@@ -61,7 +57,7 @@ Lines starting with `;` or `#` are comments. Values are `true`, `false` or whole
 
 ### [services]
 
-Each service starts with nexHEN when it is `true`.
+Each service starts with OrbisHEN when it is `true`.
 
 | Key | Service | Default |
 | --- | --- | --- |
@@ -146,12 +142,12 @@ Whole numbers from 0 to 255; `background.a` is the background opacity from 0 to 
 | Key | Meaning | Default |
 | --- | --- | --- |
 | `fan.target` | Fan Target in °C; `0` keeps the console's own | `0` |
-| `fan.stock` | The console's own target, saved by nexHEN for Reset Fan Target | `0` |
+| `fan.stock` | The console's own target, saved by OrbisHEN for Reset Fan Target | `0` |
 | `mounts.external` | Mount USB and External Drives | `false` |
 | `disc.close_player` | Close Disc Player on Load | `false` |
 | `disc.eject` | Eject Disc on Load | `false` |
 | `pkg.delete_after` | Not in the toolbox: delete packages after they install | `false` |
-| `cheats.source` | Cheat Source: `0` etaHEN, `1` GoldHEN, `2` OnionHEN | PS4 `1`, PS5 `0` |
+| `cheats.source` | Cheat Source: `0` etaHEN, `1` GoldHEN, `2` OnionHEN | `1` |
 | `datetime.source` | Update Source: `0` Network, `1` Fake Date | `0` |
 | `datetime.auto` | Update at Startup: `0` Off, `1` On | `0` |
 
@@ -161,18 +157,15 @@ Whole numbers from 0 to 255; `background.a` is the background opacity from 0 to 
 | --- | --- | --- |
 | `menu` | Debug Menu: `0` Off, `1` Mini Menu, `2` Full Menu | `2` |
 | `warned` | `1` once the Debug Settings warning has been shown | `0` |
-| `inject_shellui` | Not in the toolbox: load nexHEN into ShellUI; `false` leaves ShellUI stock | `true` |
-| `log_regmgr` | Not in the toolbox, PS5 only: log registry reads to the kernel log | `false` |
-| `dump_rnps` | Not in the toolbox, PS5 only: dump the home screen bundles for download over FTP | `false` |
+| `inject_shellui` | Not in the toolbox: load OrbisHEN into ShellUI; `false` leaves ShellUI stock | `true` |
 
 ### [general.home_screen]
 
 | Key | Meaning | Default |
 | --- | --- | --- |
-| `show_title_ids` | Show Title IDs on Home Screen | PS4 `true`, PS5 `false` |
-| `dev_panel` | Console Info Overlay | PS4 `true`, PS5 `false` |
+| `show_title_ids` | Show Title IDs on Home Screen | `true` |
+| `dev_panel` | Console Info Overlay | `true` |
 | `hide_psn_tiles` | PS4 only: Hide PSN Tiles on Home Screen | `false` |
-| `quick_menu_slot` | Not in the toolbox, PS5 only: slot of the toolbox entry in the quick menu | `0` |
 
 ### [general.shortcuts]
 
@@ -181,7 +174,7 @@ Whole numbers from 0 to 255; `background.a` is the background opacity from 0 to 
 | `toolbox` | Open Toolbox | `0` |
 | `cheats` | Open Cheats | `0` |
 
-Both take `0` Off, `1` Hold Share / Create, `2` Tap Share / Create, and on PS4 also `3` Double-tap Share and `4` Double-press PS.
+Both take `0` Off, `1` Hold Share / Create, `2` Tap Share / Create, `3` Double-tap Share and `4` Double-press PS.
 
 ## payloads.ini
 
@@ -209,33 +202,9 @@ Plugins are listed under a section that names the titles they belong to. [Plugin
 
 ```ini
 [DEFAULT]
-/data/nexHEN/plugins/everywhere.prx?autoload
+/data/OrbisHEN/plugins/everywhere.prx?autoload
 
 [CUSA00001]
-/data/nexHEN/plugins/game-fix.prx?autoload
-/data/nexHEN/plugins/manual.prx
+/data/OrbisHEN/plugins/game-fix.prx?autoload
+/data/OrbisHEN/plugins/manual.prx
 ```
-
-## folders.json (PS5)
-
-Home folders, written by the toolbox when you add, edit, rename or delete a folder.
-
-```json
-{
-  "folders": [
-    {
-      "name": "Racing",
-      "titles": ["PPSA01234", "CUSA05678"],
-      "icon": ""
-    }
-  ]
-}
-```
-
-| Field | Meaning |
-| --- | --- |
-| `name` | The folder's name |
-| `titles` | Title IDs inside the folder, in order |
-| `icon` | Always saved empty; nexHEN picks the folder icon itself |
-
-Up to 16 folders with up to 64 titles each. A folder with no name or no valid title is skipped.

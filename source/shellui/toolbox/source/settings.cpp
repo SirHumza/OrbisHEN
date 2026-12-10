@@ -44,14 +44,6 @@ unsigned number_setting(unsigned index) {
 #ifdef __ORBIS__
   return shellui_number_value(index);
 #endif
-#ifdef __PROSPERO__
-  const ShellUINumber &entry = shellui_numbers[index];
-  const int fallback = config_default_number(entry.key);
-  int value = config_integer(entry.key, fallback);
-
-  return value < 0 || (unsigned)value > entry.maximum ? (unsigned)fallback
-                                                      : (unsigned)value;
-#endif
 }
 
 void save_number_setting(unsigned index, unsigned value) {
@@ -60,10 +52,6 @@ void save_number_setting(unsigned index, unsigned value) {
 
 #ifdef __ORBIS__
   queue_number(index, value);
-#endif
-#ifdef __PROSPERO__
-  ipc_send(SET_SETTING,
-           {std::string(shellui_numbers[index].key), (int32_t)value});
 #endif
 }
 
@@ -97,9 +85,6 @@ std::string overlay_order_xml() {
   for (unsigned slot = 0; slot < overlay_row_count; slot++) {
 #ifdef __ORBIS__
     const unsigned number = rows[slot];
-#endif
-#ifdef __PROSPERO__
-    const unsigned number = slot + 1;
 #endif
 
     add_row(doc, list, "button", kOverlayRowPrefix + std::to_string(number),

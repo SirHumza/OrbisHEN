@@ -78,10 +78,3 @@ void on_render_detour(MonoObject *instance);
 
 #endif
 
-#ifdef __PROSPERO__
-
-const char *toolbox_refresh_key();
-bool our_settings_page();
-void rescan_storage_for(const std::string &page);
-
-#endif

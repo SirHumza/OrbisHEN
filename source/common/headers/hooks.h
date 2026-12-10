@@ -71,15 +71,3 @@ int record_patch(pid_t pid, uintptr_t address, size_t length,
 
 #endif
 
-#ifdef __PROSPERO__
-
-extern bool has_hv_bypass;
-
-#define PROT_RWX (PROT_READ | PROT_WRITE | PROT_EXEC)
-
-#ifdef __cplusplus
-void *detour_function(uint64_t address, void *destination);
-void restore_hooks();
-#endif
-
-#endif

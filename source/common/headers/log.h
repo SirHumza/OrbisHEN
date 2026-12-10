@@ -30,10 +30,6 @@ along with this program; see the file COPYING. If not, see
 #include <ps4/klog.h>
 #endif
 
-#ifdef __PROSPERO__
-#include <ps5/klog.h>
-#endif
-
 #include "ptrace.h"
 
 typedef enum log_level { DEBUG, INFO, PASS, WARN, FAIL, ERROR, CRIT } log_level;
@@ -113,14 +109,5 @@ struct LogHold {
 #define LOG_PT_PERROR(pid, s)                                                  \
   hen_log(ERROR, "%s:%d:%s: pid=%d errno=%d (%s)", __FILE__, __LINE__, (s),    \
           (int)(pid), errno, strerror(errno))
-
-#endif
-
-#ifdef __PROSPERO__
-
-#define LOG_PERROR(s)                                                          \
-  hen_log(ERROR, "%s:%d:%s: %s", __FILE__, __LINE__, s, strerror(errno))
-#define LOG_PT_PERROR(pid, s)                                                  \
-  hen_log(ERROR, "%s:%d:%s: %s", __FILE__, __LINE__, s, strerror(pt_errno(pid)))
 
 #endif

@@ -22,14 +22,8 @@ ifeq ($(PLATFORM),PS4)
     else
         $(error PS4_PAYLOAD_SDK is undefined)
     endif
-else ifeq ($(PLATFORM),PS5)
-    ifdef PS5_PAYLOAD_SDK
-        include $(PS5_PAYLOAD_SDK)/toolchain/prospero.mk
-    else
-        $(error PS5_PAYLOAD_SDK is undefined)
-    endif
 else
-    $(error PLATFORM must be PS4 or PS5)
+    $(error PLATFORM must be PS4)
 endif
 
 .DEFAULT_GOAL := all
@@ -46,7 +40,7 @@ ASSET_OBJ    := $(ASSETS)/objects
 IMAGES       := assets/images
 
 OUT_ELF      := $(BIN)/$(NAME).elf
-NEXHEN_ELF   := $(OUT)/nexHEN.elf
+ORBISHEN_ELF   := $(OUT)/OrbisHEN.elf
 
 COMMONLIB    := $(OUT)/lib/libcommon.a
 PTRACELIB    := $(OUT)/lib/libptrace.a
@@ -74,21 +68,6 @@ LINK_DEPS    := $(COMMONLIB) $(PTRACELIB) $(KSTUFFLIB)
 STUB_CFLAGS  := -fPIC -Oz -mstackrealign -ffunction-sections -fdata-sections
 CLEAN_EXTRA  := $(PAYLOAD)
 
-else
-
-ASSET_FILES  := daemon.elf shellui.elf elfldr-ps5.elf ftpsrv.elf klogsrv.elf websrv.elf shsrv.elf rpcsrv.elf gdbsrv.elf kstuff-ng.elf
-IMAGE_FILES  := logo_sicon.png
-BLOB_OBJCOPY := objcopy
-
-INCFLAGS     := -I$(SHAREDINC) $(addprefix -I,$(DEPS_INC))
-FLAGS        := -Oz $(if $(DEBUG),-g) -Wall -Werror -ffunction-sections -fdata-sections -fno-exceptions -fno-rtti $(INCFLAGS) -MMD -MP
-CXXFLAGS     := $(FLAGS) -std=c++2b
-LIBS         := -Wl,--gc-sections $(COMMONLIB) $(PTRACELIB) -lkernel_sys -lSceNotification -lSceSystemService -lSceSysCore -lSceUserService $(KERNEL_RW_WRAP)
-LINK_DEPS    := $(COMMONLIB) $(PTRACELIB)
-
-STUB_CFLAGS  := -Oz -ffunction-sections -fdata-sections
-CLEAN_EXTRA  := $(ASSET_OBJ)
-
 endif
 
 ICON_DIR     := $(IMAGES)/icons
@@ -105,9 +84,9 @@ XZ_PACKER    := ../../tools/pack_xz.py
 XZ_HEADER    := $(HDR)/xz_unpack.h
 
 ELF_STUB_OBJ := $(OBJ)/stub-elf
-ELF_XZ       := $(GEN)/nexHEN.elf.xz
+ELF_XZ       := $(GEN)/OrbisHEN.elf.xz
 ELF_SIZE     := $(GEN)/unpacked_size.h
-ELF_BLOB     := $(ELF_STUB_OBJ)/nexHEN.elf.xz.o
+ELF_BLOB     := $(ELF_STUB_OBJ)/OrbisHEN.elf.xz.o
 ELF_STUB_FLAGS := $(STUB_CFLAGS) -std=c11 -DXZ_DEC_SINGLE -DXZ_DEC_X86 $(addprefix -I,$(XZ_INC)) -I$(GEN) -I$(HDR) -I$(SHAREDINC)
 ELF_STUB_OBJS  := $(ELF_STUB_OBJ)/bootstrap_elf_xz.o $(addprefix $(ELF_STUB_OBJ)/,xz_crc32.o xz_dec_stream.o xz_dec_lzma2.o xz_dec_bcj.o) $(ELF_BLOB)
 ELF_STUB_DEPS :=
@@ -152,7 +131,7 @@ $(ELF_XZ) $(ELF_SIZE) &: $(OUT_ELF) $(XZ_PACKER)
 
 $(ELF_BLOB): $(ELF_XZ)
 	@mkdir -p $(ELF_STUB_OBJ)
-	cd $(GEN) && $(BLOB_OBJCOPY) -I binary -O elf64-x86-64 -B i386:x86-64 nexHEN.elf.xz $(abspath $@)
+	cd $(GEN) && $(BLOB_OBJCOPY) -I binary -O elf64-x86-64 -B i386:x86-64 OrbisHEN.elf.xz $(abspath $@)
 
 ifeq ($(PLATFORM),PS4)
 $(LOADER_XZ) $(LOADER_SIZE) &: $(LOADER_ELF) $(XZ_PACKER)
@@ -175,13 +154,13 @@ $(ELF_STUB_OBJ)/%.o: $(XZ_SRC)/%.c $(XZ_CONFIG)/xz_config.h
 	@mkdir -p $(ELF_STUB_OBJ)
 	$(CC) $(ELF_STUB_FLAGS) -c $< -o $@
 
-$(NEXHEN_ELF): $(ELF_STUB_OBJS)
+$(ORBISHEN_ELF): $(ELF_STUB_OBJS)
 	$(CC) -Wl,--gc-sections $(ELF_STUB_OBJS) -o $@
 	$(STRIP) --strip-unneeded --strip-debug $@
 	@echo "Build successful: $@ (compressed)"
 
 clean:
-	rm -rf $(OBJ) $(GEN) $(OUT_ELF) $(NEXHEN_ELF) $(CLEAN_EXTRA)
+	rm -rf $(OBJ) $(GEN) $(OUT_ELF) $(ORBISHEN_ELF) $(CLEAN_EXTRA)
 
 master:
 	@$(MAKE) clean
@@ -195,7 +174,7 @@ BIN_LOADER   := $(GEN)/packed_loader.c
 BIN_FLAGS    := -fPIC -Oz -mstackrealign -ffreestanding -fno-builtin -fno-stack-protector -DXZ_DEC_SINGLE -DXZ_DEC_X86 $(addprefix -I,$(XZ_INC)) -I$(HDR) -I$(SHAREDINC)
 BIN_OBJS     := $(BIN_STUB_OBJ)/bootstrap_bin_xz.o $(addprefix $(BIN_STUB_OBJ)/,xz_crc32.o xz_dec_stream.o xz_dec_lzma2.o xz_dec_bcj.o)
 
-all: $(PAYLOAD) $(NEXHEN_ELF)
+all: $(PAYLOAD) $(ORBISHEN_ELF)
 
 $(ASSETS)/ftpsrv.elf $(ASSETS)/klogsrv.elf $(ASSETS)/websrv.elf $(ASSETS)/shsrv.elf $(ASSETS)/rpcsrv.elf $(ASSETS)/gdbsrv.elf $(ASSETS)/binldr.elf $(ASSETS)/elfldr-ps4.bin $(ASSETS)/elfldr-ps4.elf &:
 	bash ../../tools/prerequisites.sh ps4
@@ -223,27 +202,5 @@ $(PAYLOAD): $(BIN_OBJS) $(STUB)/source/bin_x86_64.x
 	$(OBJCOPY) -O binary --only-section=.text $(BIN_STUB_OBJ)/payload-moved.elf $(BIN_STUB_OBJ)/payload-moved.bin
 	cmp $@ $(BIN_STUB_OBJ)/payload-moved.bin
 	@echo "Build successful: $@ (compressed)"
-
-else
-
-ELFS         := $(shell find $(ASSETS) -type f -name '*.elf')
-STAMPS       := $(ELFS:$(ASSETS)/%=$(OBJ)/stamps/%.stripped)
-
-.PHONY: strip-elves
-
-all: $(NEXHEN_ELF)
-
-$(ASSETS)/elfldr-ps5.elf $(ASSETS)/ftpsrv.elf $(ASSETS)/klogsrv.elf $(ASSETS)/websrv.elf $(ASSETS)/shsrv.elf $(ASSETS)/rpcsrv.elf $(ASSETS)/gdbsrv.elf $(ASSETS)/kstuff-ng.elf &:
-	bash ../../tools/prerequisites.sh ps5
-
-strip-elves: $(STAMPS)
-
-$(OBJ)/stamps/%.stripped: $(ASSETS)/%
-	@mkdir -p $(dir $@)
-	@echo "Stripping $<"
-	@$(STRIP) --strip-unneeded --strip-debug $<
-	@touch $@
-
-$(ASSET_OBJS): | strip-elves
 
 endif

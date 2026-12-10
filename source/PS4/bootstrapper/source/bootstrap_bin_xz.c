@@ -206,7 +206,7 @@ static int elfx_send_elf(long fd, const unsigned char *elf,
 }
 
 static void mark_stub_loader(unsigned char *elf, unsigned long size) {
-  static const char flag[] = "NEXHEN_STUB_LOADER=0";
+  static const char flag[] = "ORBISHEN_STUB_LOADER=0";
   const unsigned long length = sizeof(flag) - 1;
 
   for (unsigned long i = 0; i + length <= size; i++) {

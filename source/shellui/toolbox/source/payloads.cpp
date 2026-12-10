@@ -27,9 +27,6 @@ along with this program; see the file COPYING. If not, see
 #include "helpers.h"
 #include "toolbox_internal.h"
 
-#ifdef __PROSPERO__
-std::vector<xml_file_ident> xml_files;
-#endif
 
 namespace {
 std::string payload_title(const std::string &name, bool running, int pid) {
@@ -71,9 +68,6 @@ bool read_payload_list(std::vector<PayloadFile> &files) {
 }
 
 void append_payloads(XMLDocument &doc, XMLElement *list, bool automatic) {
-#ifdef __PROSPERO__
-  xml_files.clear();
-#endif
 
   std::vector<PayloadFile> files;
   bool known = read_payload_list(files);
@@ -107,10 +101,6 @@ void append_payloads(XMLDocument &doc, XMLElement *list, bool automatic) {
             second_title, automatic ? "autoload" : "payloads")
         ->SetAttribute("value", enabled ? "1" : "0");
 
-#ifdef __PROSPERO__
-    xml_files.push_back(
-        {false, id, file.name, parent_dir(file.path), file.path, automatic});
-#endif
 
     count++;
   }

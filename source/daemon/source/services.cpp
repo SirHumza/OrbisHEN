@@ -25,19 +25,6 @@ along with this program; see the file COPYING. If not, see
 #include "system.h"
 #include "system_includes.h"
 
-#ifdef __PROSPERO__
-
-static bool running(const service_definition &service) {
-  return find_proc_by_name(service.file) > 0;
-}
-
-static bool launch(const service_definition &service, std::string &) {
-  std::string path = std::string(ASSETS_DIR) + service.file;
-
-  return run_payload(service.file, service.port, path.c_str());
-}
-
-#endif
 
 #ifdef __ORBIS__
 

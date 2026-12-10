@@ -31,22 +31,3 @@ bool drives_settled();
 
 #endif
 
-#ifdef __PROSPERO__
-
-int unmount_drives();
-int unmount_sandboxes();
-
-std::string mount_drives_for_app(const std::string &tid);
-std::string mount_drives_now(const std::string &tid);
-bool drives_pending(const std::string &tid);
-int mount_data_everywhere();
-bool mount_data_now(const std::string &tid);
-
-std::string app_sandbox_path(const std::string &tid, const std::string &path);
-int unmount_drives_in(const std::string &sandbox_tmp);
-
-int reap_sandboxes(const std::string &keep = "");
-
-bool mount_nullfs(const char *src, const char *dst);
-
-#endif

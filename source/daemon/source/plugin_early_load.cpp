@@ -46,49 +46,12 @@ static constexpr int early_load_attempts_max = 2;
 
 #endif
 
-#ifdef __PROSPERO__
-
-static bool plugin_visible(const process_info &game, const std::string &path) {
-  std::string inside = app_sandbox_path(game.tid, path);
-
-  if (!inside.empty() && path_exists(inside.c_str()))
-    return true;
-
-  mount_data_now(game.tid);
-
-  if (config_enabled("mounts.external"))
-    mount_drives_now(game.tid);
-
-  inside = app_sandbox_path(game.tid, path);
-
-  return !inside.empty() && path_exists(inside.c_str());
-}
-
-static void mount_drives_early(const process_info &game, bool wait) {
-  if (!config_enabled("mounts.external"))
-    return;
-
-  do {
-    mount_drives_now(game.tid);
-
-    if (!wait || !drives_pending(game.tid) || refreshed(game).process_id <= 0)
-      return;
-
-    usleep(early_load_step_us);
-  } while (process_age_ms(game) < early_load_give_up_ms);
-}
-
-#endif
-
-#if !(defined(__PROSPERO__))
 
 static bool plugin_visible(const process_info &, const std::string &) {
   return true;
 }
 
 static void mount_drives_early(const process_info &, bool) {}
-
-#endif
 
 static bool early_ready(const process_info &game, const process_info &now) {
   return now.name != "SceSysCore.elf" &&
@@ -109,14 +72,6 @@ static constexpr useconds_t entry_poll_us = 1000;
 static constexpr size_t entry_scratch_size = 0x1000;
 static constexpr size_t entry_patch_size = 2;
 
-#ifdef __PROSPERO__
-
-static constexpr unsigned entry_settle_ms = 1500;
-static constexpr unsigned entry_settle_step_ms = 50;
-static constexpr int entry_reattach_tries = 5;
-static constexpr uint8_t entry_spin[entry_patch_size] = {0xeb, 0xfe};
-
-#endif
 
 struct entry_stop {
   pid_t pid = -1;
@@ -499,63 +454,6 @@ static bool stop_at_entry(entry_stop &stop, struct reg &regs) {
   return true;
 }
 
-#ifdef __PROSPERO__
-
-static bool entry_park(entry_stop &stop) {
-  if (!entry_write(stop, entry_spin)) {
-    hen_log(ERROR, "[Plugins] PID %d: could not park its main thread at 0x%lx",
-            stop.pid, (unsigned long)stop.entry);
-    return false;
-  }
-
-  stop.patched = true;
-
-  if (pt_detach(stop.pid, 0)) {
-    hen_log(ERROR, "[Plugins] PID %d: detach failed while parking: %s",
-            stop.pid, strerror(errno));
-    return false;
-  }
-
-  stop.attached = false;
-
-  return true;
-}
-
-static void entry_unpark(entry_stop &stop, const process_info &game) {
-  for (unsigned waited = 0; waited < entry_settle_ms;
-       waited += entry_settle_step_ms) {
-    if (!same_instance(get_process(stop.pid), game)) {
-      stop.patched = false;
-      return;
-    }
-
-    usleep(entry_settle_step_ms * 1000);
-  }
-
-  for (int attempt = 0; attempt < entry_reattach_tries && !stop.attached;
-       attempt++) {
-    stop.attached = !pt_attach(stop.pid);
-
-    if (!stop.attached)
-      usleep(100000);
-  }
-
-  if (!stop.attached) {
-    hen_log(ERROR,
-            "[Plugins] PID %d: could not stop it again, its main thread stays "
-            "parked at 0x%lx",
-            stop.pid, (unsigned long)stop.entry);
-    return;
-  }
-
-  struct reg regs {};
-
-  if (!pt_getregs(stop.pid, &regs) && regs.r_rip != stop.entry)
-    hen_log(WARN, "[Plugins] PID %d: its main thread is at 0x%lx, not at 0x%lx",
-            stop.pid, (unsigned long)regs.r_rip, (unsigned long)stop.entry);
-}
-
-#endif
 
 static PluginCall start_module(pid_t pid, const std::string &path,
                                uintptr_t scratch, uint32_t &handle) {
@@ -802,18 +700,6 @@ static bool load_before_main(const process_info &game,
 
   start_held(game, paths, held, true);
 
-#ifdef __PROSPERO__
-  const bool unjailed = held.settle && !app_is_unjailed(pid);
-
-  if (unjailed)
-    unjail_app(pid);
-
-  if (held.settle && entry_park(stop))
-    entry_unpark(stop, game);
-
-  if (unjailed && app_is_unjailed(pid))
-    rejail_app(pid);
-#endif
 
   if (stop.attached)
     enter_held(pid, held);

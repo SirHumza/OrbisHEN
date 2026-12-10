@@ -106,38 +106,3 @@ bool is_toolbox_placeholder(const std::string &id) {
 
 #endif
 
-#ifdef __PROSPERO__
-
-static constexpr SliderSpec slider_spec(unsigned index) {
-  const ShellUIIntegerSetting &setting = shellui_integer_settings[index];
-  const ToolboxItem &item = item_for(setting.id);
-
-  return {same(item.parent, "id_config_overlay_colors") ? "colors" : "config",
-          setting.id,
-          item.title,
-          item.detail,
-          item.icon,
-          setting.key,
-          (int)setting.minimum,
-          (int)setting.maximum,
-          (int)setting.step,
-          (int)shellui_integer_default(index)};
-}
-
-const SliderSpec slider_items[] = {
-    slider_spec(SHELLUI_FAN_INDEX),
-    slider_spec(0),
-    slider_spec(1),
-    slider_spec(2),
-    slider_spec(3),
-    slider_spec(4),
-    slider_spec(5),
-    slider_spec(6),
-    slider_spec(7),
-    slider_spec(8),
-    slider_spec(9),
-};
-
-const size_t slider_item_count = sizeof(slider_items) / sizeof(slider_items[0]);
-
-#endif

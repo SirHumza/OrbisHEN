@@ -59,32 +59,7 @@ constexpr float kTitleY = 150.0f;
 constexpr float kTitleSize = 28.0f;
 constexpr float kTitleWidth = 360.0f;
 #endif
-#ifdef __PROSPERO__
-#define QR_URI_PREFIX ""
 
-constexpr float kScale = 2.4f;
-constexpr float kCodeY = 230.0f;
-constexpr float kTitleY = 176.0f;
-constexpr float kTitleSize = 34.0f;
-constexpr float kTitleUnit = 13.4f;
-#endif
-
-#ifdef __PROSPERO__
-float title_width(const char *text) {
-  float units = 0.0f;
-
-  for (; *text; ++text) {
-    if (strchr("iltfrjI ", *text))
-      units += 0.6f;
-    else if (strchr("mwMW", *text))
-      units += 1.5f;
-    else
-      units += 1.0f;
-  }
-
-  return units * kTitleUnit;
-}
-#endif
 }
 
 bool is_qr_row(const std::string &id) { return id == kBoardId; }
@@ -139,12 +114,6 @@ bool create_qr_row(MonoObject *element, const std::string &id) {
       Set_Property(klass, title.get(), "Width", kTitleWidth);
     }
 #endif
-#ifdef __PROSPERO__
-    float x = center - title_width(qr_codes[i].title) / 2;
-    MonoRoot title(create_label_ui3(title_id.c_str(), x, kTitleY,
-                                    qr_codes[i].title, font, 1.0f, 1.0f, 1.0f,
-                                    1.0f));
-#endif
 
     if (!title.get() || !widget_append_child(root, title.get()))
       hen_log(WARN, "[Qr] Title %u could not be drawn", i);
@@ -157,11 +126,6 @@ bool create_qr_row(MonoObject *element, const std::string &id) {
   MonoRoot marker(create_label(kBoardId, 0.0f, 0.0f, "",
                                create_ui_font(1, 0, 0), 0, 0, 0.0f, 0.0f, 0.0f,
                                0.0f));
-#endif
-#ifdef __PROSPERO__
-  MonoRoot marker(create_label_ui3(kBoardId, 0.0f, 0.0f, "",
-                                   create_ui_font(1, 0, 0), 0.0f, 0.0f, 0.0f,
-                                   0.0f));
 #endif
 
   if (marker.get())

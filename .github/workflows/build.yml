@@ -38,15 +38,10 @@ jobs:
             platform: PS4
             sdk_var: PS4_PAYLOAD_SDK
             files: |
-              output/nexHEN-PS4.elf
+              output/OrbisHEN-PS4.elf
               output/payload.bin
-          - console: ps5
-            platform: PS5
-            sdk_var: PS5_PAYLOAD_SDK
-            files: |
-              output/nexHEN-PS5.elf
     steps:
-      - name: Checkout nexHEN
+      - name: Checkout OrbisHEN
         uses: actions/checkout@v5
 
       - name: Checkout SDK
@@ -61,14 +56,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          # PacBrew ships the prebuilt PS4 userland libs; the org still carries
+          # its original "ps5-payload-dev" name, so keep it literal.
+          pacbrew_org="ps5-payload-dev"
           sdk="${{ matrix.console }}-$(git -C .sdk rev-parse --short=12 HEAD)"
-          sdk+="-$(gh release view -R ps5-payload-dev/pacbrew-repo --json tagName -q .tagName)"
+          sdk+="-$(gh release view -R "$pacbrew_org/pacbrew-repo" --json tagName -q .tagName)"
           sdk+="-${{ hashFiles('.github/workflows/build.yml') }}"
           deps="$({
             for repo in $(grep -oE 'ps-payload-dev/[A-Za-z0-9_-]+' tools/prerequisites.sh | sort -u); do
               git ls-remote "https://github.com/$repo.git" HEAD
             done
-            gh release view -R EchoStretch/kstuff-ng --json tagName -q .tagName
             cat tools/prerequisites.sh tools/deps.mk tools/hde64.patch
           } | sha256sum | cut -c1-16)"
           echo "sdk=sdk-$sdk" >> "$GITHUB_OUTPUT"
@@ -111,11 +108,15 @@ jobs:
         run: |
           set -euo pipefail
           source "$PS4_PAYLOAD_SDK/toolchain/orbis.sh"
+          # PacBrew ships the prebuilt PS4 userland libs; the org still carries
+          # its original "ps5-payload-dev" name, so keep it literal.
+          pacbrew_org="ps5-payload-dev"
+          pacbrew_sdk="ps5-payload-sdk"
           work="$(mktemp -d)"
           cd "$work"
-          wget -q https://github.com/ps5-payload-dev/pacbrew-repo/releases/latest/download/ps5-payload-dev.tar.gz
-          h=opt/ps5-payload-sdk/target/user/homebrew
-          tar xf ps5-payload-dev.tar.gz -C "$PS4_PAYLOAD_SDK/target" --strip-components=3 \
+          wget -q "https://github.com/$pacbrew_org/pacbrew-repo/releases/latest/download/$pacbrew_org.tar.gz"
+          h="opt/$pacbrew_sdk/target/user/homebrew"
+          tar xf "$pacbrew_org.tar.gz" -C "$PS4_PAYLOAD_SDK/target" --strip-components=3 \
             $h/include/microdns $h/include/smb2 $h/lib/libmicrodns.a $h/lib/libsmb2.a $h/lib/pkgconfig/libsmb2.pc
           wget -q https://ftp.gnu.org/gnu/libmicrohttpd/libmicrohttpd-1.0.1.tar.gz
           tar xf libmicrohttpd-1.0.1.tar.gz
@@ -124,13 +125,6 @@ jobs:
           CFLAGS="-O1 -g -fno-omit-frame-pointer" ./configure --prefix="$PS4_HBROOT" --host=x86_64 \
             --disable-shared --enable-static --disable-curl --disable-examples --disable-tools --disable-doc
           $MAKE install DESTDIR="$PS4_PAYLOAD_SDK/target"
-
-      - name: Install PS5 libraries
-        if: matrix.console == 'ps5' && steps.sdk.outputs.cache-hit != 'true'
-        run: |
-          wget -q https://github.com/ps5-payload-dev/pacbrew-repo/releases/latest/download/ps5-payload-dev.tar.gz
-          tar xf ps5-payload-dev.tar.gz -C "$PS5_PAYLOAD_SDK/target" --strip-components=3 opt/ps5-payload-sdk/target/user/homebrew
-          rm ps5-payload-dev.tar.gz
 
       - name: Save SDK
         if: steps.sdk.outputs.cache-hit != 'true'
@@ -151,21 +145,13 @@ jobs:
             output/${{ matrix.platform }}/prerequisites
           key: ${{ steps.keys.outputs.deps }}
 
-      - name: Fetch kstuff-ng
-        if: matrix.console == 'ps5'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir -p assets/PS5
-          gh release download -R EchoStretch/kstuff-ng -p kstuff.elf -O assets/PS5/kstuff-ng.elf --clobber
-
       - name: Build
         run: ./source/build_project.sh ${{ matrix.console }} --no-color < /dev/null
 
       - name: Upload build
         uses: actions/upload-artifact@v4
         with:
-          name: nexHEN-${{ matrix.platform }}
+          name: OrbisHEN-${{ matrix.platform }}
           path: ${{ matrix.files }}
           if-no-files-found: error
 

@@ -24,7 +24,7 @@ from PIL import Image, ImageDraw
 
 LINKS = {
     "qr_donate": "https://www.github.com/sponsors/ItsJokerZz",
-    "qr_issues": "https://github.com/ItsJokerZz/nexHEN/issues",
+    "qr_issues": "https://github.com/SirHumza/OrbisHEN/issues",
     "qr_discord": "https://discord.gg/RjG4Whf",
 }
 

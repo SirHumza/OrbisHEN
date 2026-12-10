@@ -124,20 +124,6 @@ T Call(int *ok, MonoMethod *method, MonoObject *instance, Args... args) {
 
   return MonoResult<T>(invoke_managed(method, instance, values, ok));
 #endif
-#ifdef __PROSPERO__
-  uint64_t thunk = method ? method_address(method) : 0;
-
-  if (ok)
-    *ok = thunk != 0;
-
-  if (!thunk)
-    return T();
-
-  if (instance)
-    return ((T(*)(MonoObject *, Args...))thunk)(instance, args...);
-
-  return ((T(*)(Args...))thunk)(args...);
-#endif
 }
 
 template <typename T>

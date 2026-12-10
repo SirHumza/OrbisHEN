@@ -184,10 +184,10 @@ static void title_for_item(MonoObject *item) {
         slot->start = mono_gchandle_new(start, 0);
 
       MonoObject *panel =
-          create_panel("nexHEN.TitleIdBack", 0.0f, 0.0f, 0.0f, 0.0f,
+          create_panel("OrbisHEN.TitleIdBack", 0.0f, 0.0f, 0.0f, 0.0f,
                        16.0f / 255.0f, 16.0f / 255.0f, 16.0f / 255.0f, 0.8f);
       MonoObject *widget =
-          create_info_label("nexHEN.TitleId", text, 0.0f, 0.0f, 19);
+          create_info_label("OrbisHEN.TitleId", text, 0.0f, 0.0f, 19);
 
       if (panel)
         slot->widget = mono_gchandle_new(panel, 0);

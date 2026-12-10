@@ -44,12 +44,6 @@ static constexpr const char *game_prefix = "CUSA";
 
 #endif
 
-#ifdef __PROSPERO__
-
-static constexpr bool self_is_elf = true;
-static constexpr const char *game_prefix = "";
-
-#endif
 
 static bool find_game(pid_t &pid, process_info &info) {
   if (pid <= 0) {
@@ -188,11 +182,6 @@ static std::map<std::string, process_info> injected_elfs;
 
 #endif
 
-#ifdef __PROSPERO__
-
-static constexpr const char *elf_failure = "The plugin could not be loaded";
-
-#endif
 
 static std::string sandbox_view(const std::string &path) {
   static const char *const hosts[] = {"/user/data/", "/data/"};
@@ -640,9 +629,6 @@ bool set_plugin_rule(const std::string &name, const std::string &title,
       return false;
     }
 
-#ifdef __PROSPERO__
-    target = sandbox_view(target);
-#endif
   }
 
   if (!set_plugin_auto(name, scope, enabled, target)) {

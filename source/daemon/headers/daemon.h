@@ -30,7 +30,7 @@ along with this program; see the file COPYING. If not, see
 #include "pkg.h"
 
 #define UPDATE_URL                                                             \
-  "https://github.com/ItsJokerZz/nexHEN/releases/latest/download/" NAME        \
+  "https://github.com/SirHumza/OrbisHEN/releases/latest/download/" NAME        \
   "-" PLATFORM_NAME ".elf"
 
 struct IpcListeners {
@@ -52,12 +52,6 @@ bool rest_pending();
 bool rest_active();
 void start_rest_watch();
 
-#ifdef __PROSPERO__
-extern std::atomic_bool shellui_restart_requested;
-
-void start_etahen_ipc();
-bool decrypt_game_selfs(const std::string &target, int &decrypted, int &failed);
-#endif
 
 bool restart_allowed(bool daemon, std::string &message);
 void restart_now(bool daemon);

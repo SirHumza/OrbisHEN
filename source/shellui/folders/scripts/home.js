@@ -17,8 +17,8 @@ along with this program; see the file COPYING. If not, see
 */
 
 (function (g) {
-  var NX = g.__nexhen;
-  var FOLDER_PREFIX = "nexhen-folder-";
+  var NX = g.__orbishen;
+  var FOLDER_PREFIX = "orbishen-folder-";
   var LABEL_DIGITS = 9;
   var SPACE = "game";
   var SPACES = ["game", "media"];
@@ -26,8 +26,8 @@ along with this program; see the file COPYING. If not, see
   var LIBRARY_TITLES = {game: "NPXS40071", media: "NPXS40139"};
   var LIBRARY_SCHEME = "pslibraryhub:";
   var LIBRARY_HUB = "pslibraryhub:main?space=";
-  var FOLDER_PARAM = "nexhenFolder=";
-  var SYNC_TAG = "[nexHEN] folders sync ";
+  var FOLDER_PARAM = "orbishenFolder=";
+  var SYNC_TAG = "[OrbisHEN] folders sync ";
   var SYNC_INTERVAL = 500;
   var SYNC_DELAY = 1500;
   var HAUL = {list: 33, image: 552, viewer: 501, space: 818, select: 95,
@@ -83,9 +83,9 @@ along with this program; see the file COPYING. If not, see
     return out;
   }
 
-  var folders = readFolders(g.__nexhenFolders);
-  var instance = g.__nexhenInstance || 0;
-  var version = g.__nexhenFoldersVersion || 0;
+  var folders = readFolders(g.__orbishenFolders);
+  var instance = g.__orbishenInstance || 0;
+  var version = g.__orbishenFoldersVersion || 0;
   var versionAtom = null;
   var setters = [];
   var listPatched = false;
@@ -222,8 +222,8 @@ along with this program; see the file COPYING. If not, see
     var base = libraryHubs[space] || LIBRARY_HUB + space;
     var join = base.indexOf("?") === -1 ? "?" : "&";
 
-    return base + join + "nexhenFolder=" +
-           encodeURIComponent(folders[index].name) + "&nexhenTitles=" +
+    return base + join + "orbishenFolder=" +
+           encodeURIComponent(folders[index].name) + "&orbishenTitles=" +
            folders[index].titles.join(",");
   }
 
@@ -313,7 +313,7 @@ along with this program; see the file COPYING. If not, see
   function patchHubViewer(exports) {
     var original = exports && exports.useHubViewer;
 
-    if (original && original.nexhen)
+    if (original && original.orbishen)
       return true;
 
     if (typeof original !== "function")
@@ -345,8 +345,8 @@ along with this program; see the file COPYING. If not, see
       if (result && typeof result.onFocus === "function") {
         var focus = result.onFocus;
 
-        if (!focus.nexhenTracked)
-          focus.nexhenTracked = function (event) {
+        if (!focus.orbishenTracked)
+          focus.orbishenTracked = function (event) {
             if (event && event.item && event.index !== -1)
               lastFocus = event;
 
@@ -354,13 +354,13 @@ along with this program; see the file COPYING. If not, see
           };
 
         hubFocus = focus;
-        result.onFocus = focus.nexhenTracked;
+        result.onFocus = focus.orbishenTracked;
       }
 
       return result;
     };
 
-    wrapped.nexhen = true;
+    wrapped.orbishen = true;
     exports.useHubViewer = wrapped;
 
     if (exports.useHubViewer !== wrapped)
@@ -460,7 +460,7 @@ along with this program; see the file COPYING. If not, see
   function patchSelectedExperience(exports) {
     var original = exports && exports.findSelectedExperienceId;
 
-    if (original && original.nexhen)
+    if (original && original.orbishen)
       return true;
 
     if (typeof original !== "function")
@@ -499,7 +499,7 @@ along with this program; see the file COPYING. If not, see
       return original.apply(this, arguments);
     };
 
-    wrapped.nexhen = true;
+    wrapped.orbishen = true;
 
     try {
       Object.defineProperty(exports, "findSelectedExperienceId",
@@ -515,7 +515,7 @@ along with this program; see the file COPYING. If not, see
   function patchSpaceFocus(exports) {
     var original = exports && exports.useSpaceFocus;
 
-    if (original && original.nexhen)
+    if (original && original.orbishen)
       return true;
 
     if (typeof original !== "function")
@@ -530,7 +530,7 @@ along with this program; see the file COPYING. If not, see
       return result;
     };
 
-    wrapped.nexhen = true;
+    wrapped.orbishen = true;
     exports.useSpaceFocus = wrapped;
 
     if (exports.useSpaceFocus !== wrapped)
@@ -751,7 +751,7 @@ along with this program; see the file COPYING. If not, see
   function patchListRecoil(exports) {
     var original = exports && exports.default;
 
-    if (original && original.nexhen)
+    if (original && original.orbishen)
       return true;
 
     if (typeof original !== "function")
@@ -767,7 +767,7 @@ along with this program; see the file COPYING. If not, see
     var Recoil = access.require(4);
 
     versionAtom = Recoil.atom({
-      key: "nexhenFoldersVersion",
+      key: "orbishenFoldersVersion",
       default: 0,
       effects_UNSTABLE: [function (effect) {
         setters.push(effect.setSelf);
@@ -775,7 +775,7 @@ along with this program; see the file COPYING. If not, see
     });
 
     var family = Recoil.selectorFamily({
-      key: "nexhenExperiencesBySpaceId",
+      key: "orbishenExperiencesBySpaceId",
       get: function (param) {
         return function (state) {
           var list = state.get(original(param));
@@ -795,7 +795,7 @@ along with this program; see the file COPYING. If not, see
       }
     });
 
-    family.nexhen = true;
+    family.orbishen = true;
     exports.default = family;
 
     if (exports.default !== family)
@@ -807,7 +807,7 @@ along with this program; see the file COPYING. If not, see
   function patchListJotai(exports, jotai, id) {
     var original = exports && exports.default;
 
-    if (original && original.nexhen)
+    if (original && original.orbishen)
       return true;
 
     if (typeof original !== "function") {
@@ -870,7 +870,7 @@ along with this program; see the file COPYING. If not, see
     for (var k in original)
       family[k] = original[k];
 
-    family.nexhen = true;
+    family.orbishen = true;
     exports.default = family;
 
     if (exports.default !== family)
@@ -938,7 +938,7 @@ along with this program; see the file COPYING. If not, see
   }
 
   function labelText(id) {
-    var versions = g.__nexhenVersions;
+    var versions = g.__orbishenVersions;
 
     return versions && typeof versions[id] === "string"
                ? id + "  v" + versions[id] : id;
@@ -1001,7 +1001,7 @@ along with this program; see the file COPYING. If not, see
       return made;
 
     var key = made && made.key !== null && made.key !== undefined
-                  ? made.key : "nexhen-" + props.index;
+                  ? made.key : "orbishen-" + props.index;
 
     return create(
         React.Fragment, {key: key}, made,
@@ -1036,7 +1036,7 @@ along with this program; see the file COPYING. If not, see
     if (typeof create !== "function")
       return false;
 
-    if (create.nexhenLabel)
+    if (create.orbishenLabel)
       return true;
 
     var wrapped = function (type, props) {
@@ -1067,7 +1067,7 @@ along with this program; see the file COPYING. If not, see
       }
     };
 
-    wrapped.nexhenLabel = true;
+    wrapped.orbishenLabel = true;
 
     try {
       React.createElement = wrapped;
@@ -1139,7 +1139,7 @@ along with this program; see the file COPYING. If not, see
   function patchImage(exports) {
     var Original = exports && exports.default;
 
-    if (Original && Original.nexhen)
+    if (Original && Original.orbishen)
       return true;
 
     if (!Original)
@@ -1159,7 +1159,7 @@ along with this program; see the file COPYING. If not, see
       return React.createElement(Original, next);
     });
 
-    Wrapped.nexhen = true;
+    Wrapped.orbishen = true;
     exports.default = Wrapped;
 
     if (exports.default !== Wrapped)
@@ -1200,7 +1200,7 @@ along with this program; see the file COPYING. If not, see
   function patchOptions(exports) {
     var original = exports && exports.useTileOptionsMenu;
 
-    if (original && original.nexhen)
+    if (original && original.orbishen)
       return true;
 
     if (typeof original !== "function")
@@ -1226,7 +1226,7 @@ along with this program; see the file COPYING. If not, see
       return out;
     };
 
-    wrapped.nexhen = true;
+    wrapped.orbishen = true;
     exports.useTileOptionsMenu = wrapped;
 
     if (exports.useTileOptionsMenu !== wrapped)
@@ -1478,7 +1478,7 @@ along with this program; see the file COPYING. If not, see
         setters.length + " row(s) refreshed");
   }
 
-  g.__nexhenFoldersSync = function (saved, next) {
+  g.__orbishenFoldersSync = function (saved, next) {
     trace("asked",
           "version " + next + " arrived with " +
               (saved && typeof saved.length === "number" ? saved.length

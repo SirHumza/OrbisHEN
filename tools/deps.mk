@@ -27,11 +27,7 @@ ELFLDR_DIR ?= $(DEPS_DIR)/elfldr
 KSTUFF_DIR ?= $(DEPS_DIR)/ps4-kstuff
 NINES_DIR ?= $(DEPS_DIR)/NineS
 
-ifeq ($(PLATFORM),PS4)
-    ELFLDR_PLATFORM := ps4
-else
-    ELFLDR_PLATFORM := ps5
-endif
+ELFLDR_PLATFORM := ps4
 
 ELFLDR_INC := $(ELFLDR_DIR)/headers
 

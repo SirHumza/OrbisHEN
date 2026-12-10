@@ -54,13 +54,5 @@ std::string proc_tid(pid_t pid);
 
 process_info front_app();
 
-#ifdef __PROSPERO__
-
-pid_t app_pid();
-std::string app_tid();
-bool is_app_running();
-
-bool kill_process(const char *name);
-#endif
 
 #endif

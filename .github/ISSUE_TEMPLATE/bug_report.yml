@@ -15,14 +15,14 @@
 # <http://www.gnu.org/licenses/>.
 
 name: Bug report
-description: Report a reproducible problem with nexHEN.
+description: Report a reproducible problem with OrbisHEN.
 title: "[Bug] "
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        Please report one problem per issue. Search existing issues first, then include the steps and details below. If nexHEN crashed or the console showed an error, include that too.
+        Please report one problem per issue. Search existing issues first, then include the steps and details below. If OrbisHEN crashed or the console showed an error, include that too.
 
   - type: dropdown
     id: console
@@ -46,8 +46,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: nexHEN version and build
-      description: Find this in Toolbox > About. If nexHEN will not start, say so.
+      label: OrbisHEN version and build
+      description: Find this in Toolbox > About. If OrbisHEN will not start, say so.
       placeholder: e.g. v1.05 (build 62)
     validations:
       required: true
@@ -57,7 +57,7 @@ body:
     attributes:
       label: Where did the problem happen?
       options:
-        - Loading or starting nexHEN
+        - Loading or starting OrbisHEN
         - Toolbox or settings
         - Home screen or folders
         - Game overlay
@@ -76,7 +76,7 @@ body:
       label: Steps to reproduce
       description: List the actions in order. Include the game, file, menu, or service involved when relevant.
       placeholder: |
-        1. Start nexHEN using ...
+        1. Start OrbisHEN using ...
         2. Open ...
         3. Select ...
     validations:
@@ -113,7 +113,7 @@ body:
   - type: textarea
     id: setup
     attributes:
-      label: How did you load nexHEN, and what else was running?
+      label: How did you load OrbisHEN, and what else was running?
       description: Include the exploit or loader, other HENs, payloads, plugins, and relevant settings. Write "nothing else" if applicable.
       placeholder: e.g. WebKit exploit, launched from Payload Manager; Kstuff and nanoDNS loaded first
 
@@ -122,9 +122,9 @@ body:
     attributes:
       label: Logs and screenshots
       description: |
-        Attach files rather than pasting very long logs. Logs are in `/data/nexHEN/logs/` (`bootstrapper.txt`, `daemon.txt`, and, if present, `shellui.txt`). For a crash or restart, a klog captured with klogsrv on port 3232 is useful.
+        Attach files rather than pasting very long logs. Logs are in `/data/OrbisHEN/logs/` (`bootstrapper.txt`, `daemon.txt`, and, if present, `shellui.txt`). For a crash or restart, a klog captured with klogsrv on port 3232 is useful.
 
-        If ShellUI crashes or reloads, set `dump_rnps = true` under `[general.debug]` in `/data/nexHEN/config.ini`, reproduce the problem, and attach the files from `/data/nexHEN/dumps/`. Turn the setting off after collecting them.
+        If ShellUI crashes or reloads, set `dump_rnps = true` under `[general.debug]` in `/data/OrbisHEN/config.ini`, reproduce the problem, and attach the files from `/data/OrbisHEN/dumps/`. Turn the setting off after collecting them.
 
         Remove PSN IDs, account names, IP addresses, or other private details before posting. If you cannot get logs, say so and submit the report anyway.
 

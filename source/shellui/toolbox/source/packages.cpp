@@ -31,10 +31,6 @@ along with this program; see the file COPYING. If not, see
 #include "overlay.h"
 #include "toolbox_internal.h"
 
-#ifdef __PROSPERO__
-std::vector<pkg_file_ident> pkg_files;
-std::vector<pkg_file_ident> pkg_queue_rows;
-#endif
 
 namespace {
 std::string file_name(const std::string &path) {
@@ -65,66 +61,6 @@ std::string human_size(size_t bytes) {
   return out;
 }
 
-#ifdef __PROSPERO__
-
-namespace fs = std::filesystem;
-
-std::vector<fs::path> find_files(const char *dir,
-                                 std::initializer_list<const char *> exts,
-                                 const char *tag) {
-  std::vector<fs::path> files;
-
-  std::error_code ec;
-
-  if (!fs::exists(dir, ec)) {
-    hen_log(ERROR, "[%s] Error accessing %s: %s", tag, dir,
-            ec.message().c_str());
-    return files;
-  }
-
-  auto consider = [&](const fs::directory_entry &entry) {
-    std::error_code type_ec;
-
-    if (!entry.is_regular_file(type_ec))
-      return;
-
-    std::string ext = entry.path().extension().string();
-
-    for (const char *want : exts) {
-      if (ext == want) {
-        files.push_back(entry.path());
-        return;
-      }
-    }
-  };
-
-  auto failed = [&]() {
-    if (ec)
-      hen_log(ERROR, "[%s] Error iterating %s: %s", tag, dir,
-              ec.message().c_str());
-
-    return (bool)ec;
-  };
-
-  for (auto it = fs::directory_iterator(dir, ec);
-       !failed() && it != fs::directory_iterator(); it.increment(ec))
-    consider(*it);
-
-  auto lower = [](std::string text) {
-    std::transform(text.begin(), text.end(), text.begin(),
-                   [](unsigned char c) { return std::tolower(c); });
-    return text;
-  };
-
-  std::sort(files.begin(), files.end(),
-            [&](const fs::path &a, const fs::path &b) {
-              return lower(a.string()) < lower(b.string());
-            });
-
-  return files;
-}
-
-#endif
 
 struct QueueEntry {
   std::string state;
@@ -206,12 +142,6 @@ std::vector<PackageFile> package_files() {
                      fields[2], fields[3], fields[4]});
   }
 
-#ifdef __PROSPERO__
-  if (files.empty())
-    for (const fs::path &path : find_files(PKGS_DIR, {".pkg"}, "PKG"))
-      files.push_back(
-          {path.string(), fsize(path.string().c_str()), "", "", ""});
-#endif
 
   return files;
 }
@@ -241,7 +171,7 @@ std::string package_upload_hint() {
 
   return "Upload or add a link from a browser at http://" +
          (address.empty() ? std::string("this console") : address) + ":" +
-         std::to_string(NEXHEN_PKG_PORT);
+         std::to_string(ORBISHEN_PKG_PORT);
 }
 
 struct PackageSource {
@@ -297,9 +227,6 @@ std::string package_count(size_t count) {
 
 void append_package_source(XMLDocument &doc, XMLElement *list,
                            const PackageSource &source) {
-#ifdef __PROSPERO__
-  pkg_files.clear();
-#endif
 
   const std::vector<QueueEntry> queue = package_queue();
   const std::vector<PackageFile> files = source_files(source, package_files());
@@ -338,9 +265,6 @@ void append_package_source(XMLDocument &doc, XMLElement *list,
 
     add_row(doc, list, "button", id, package_title(file), detail, "pkg_file");
 
-#ifdef __PROSPERO__
-    pkg_files.push_back({id, file_name(file.path), file.path});
-#endif
 
     count++;
   }
@@ -387,9 +311,6 @@ void append_packages(XMLDocument &doc, XMLElement *list) {
 }
 
 void append_queue(XMLDocument &doc, XMLElement *list) {
-#ifdef __PROSPERO__
-  pkg_queue_rows.clear();
-#endif
 
   size_t count = 0;
 
@@ -405,9 +326,6 @@ void append_queue(XMLDocument &doc, XMLElement *list) {
     add_row(doc, list, "button", id, file_name(entry.target),
             package_status_text(entry), "download");
 
-#ifdef __PROSPERO__
-    pkg_queue_rows.push_back({id, file_name(entry.target), entry.target});
-#endif
 
     count++;
   }

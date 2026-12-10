@@ -18,13 +18,13 @@ along with this program; see the file COPYING. If not, see
 
 (function (g) {
   function say(text) {
-    g.__nexhenCapture = text;
+    g.__orbishenCapture = text;
 
     try {
       if (g.console && g.console.log)
-        g.console.log("[nexHEN] require " + text);
+        g.console.log("[OrbisHEN] require " + text);
       else if (typeof g.nativeLoggingHook === "function")
-        g.nativeLoggingHook("[nexHEN] require " + text, 1);
+        g.nativeLoggingHook("[OrbisHEN] require " + text, 1);
     } catch (e) {}
   }
 
@@ -33,9 +33,9 @@ along with this program; see the file COPYING. If not, see
     return;
   }
 
-  if (g.__nexhenRequire || g.__nexhenCapturing) {
+  if (g.__orbishenRequire || g.__orbishenCapturing) {
     say("capture skipped, " +
-        (g.__nexhenRequire ? "require already held" : "already capturing"));
+        (g.__orbishenRequire ? "require already held" : "already capturing"));
     return;
   }
 
@@ -50,7 +50,7 @@ along with this program; see the file COPYING. If not, see
   }
 
   function release(reason) {
-    g.__nexhenCapturing = false;
+    g.__orbishenCapturing = false;
 
     if (proto.call === hook)
       proto.call = original;
@@ -69,22 +69,22 @@ along with this program; see the file COPYING. If not, see
       if (typeof require === "function" && module &&
           typeof module === "object" && module.exports === exports &&
           require.c && require.m) {
-        g.__nexhenRequire = require;
+        g.__orbishenRequire = require;
         release("captured");
       }
     }
 
-    if (calls >= limit && g.__nexhenCapturing)
+    if (calls >= limit && g.__orbishenCapturing)
       release("gave up");
 
     return original.apply(this, arguments);
   }
 
-  g.__nexhenCapturing = true;
+  g.__orbishenCapturing = true;
   proto.call = hook;
 
   if (proto.call !== hook) {
-    g.__nexhenCapturing = false;
+    g.__orbishenCapturing = false;
     say("could not replace Function.prototype.call");
   } else {
     say("capture armed, console " + typeof g.console + ", logging hook " +

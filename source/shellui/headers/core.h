@@ -38,11 +38,3 @@ void update_payloads();
 
 #endif
 
-#ifdef __PROSPERO__
-
-bool detour_mono_methods();
-void register_thread(pthread_t t);
-void kill_threads();
-void unload_previous_images();
-
-#endif

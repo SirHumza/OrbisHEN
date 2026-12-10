@@ -19,9 +19,9 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT" || exit 1
 
 usage() {
-    echo "Usage: ./source/build_project.sh [ps4 | ps5 | all] [clean | all | master] [options] [VAR=value ...]"
+    echo "Usage: ./source/build_project.sh [ps4] [clean | all | master] [options] [VAR=value ...]"
     echo
-    echo "  system   ps4, ps5 or all            (default: all)"
+    echo "  system   ps4                        (default: ps4)"
     echo "  option   clean, all or master       (default: all)"
     echo "  extra    passed straight to make,   e.g. DEBUG=1 or -k"
     echo
@@ -41,7 +41,7 @@ die_usage() {
     exit 2
 }
 
-SYS="all"
+SYS="ps4"
 OPT="all"
 NOLOG=0
 POS=()
@@ -62,7 +62,7 @@ idx=0
 
 case "${POS[0],,}" in
     help) usage; exit 0 ;;
-    ps4|ps5|all) SYS="${POS[0],,}"; idx=1 ;;
+    ps4) SYS="${POS[0],,}"; idx=1 ;;
 esac
 
 case "${POS[$idx],,}" in
@@ -76,7 +76,7 @@ EXTRA_JOBS=""
 for arg in "${EXTRA[@]}"; do
     if [[ "$arg" != *=* && "$arg" != -* ]]; then
         case "${arg,,}" in
-            ps4|ps5|all|clean|master) die_usage "'$arg' is out of place, the order is [system] [option] [extras]" ;;
+            ps4|clean|master) die_usage "'$arg' is out of place, the order is [system] [option] [extras]" ;;
             *) die_usage "Unknown argument '$arg'" ;;
         esac
     fi
@@ -85,11 +85,7 @@ done
 
 MAKE_ARGS=("$OPT" "${EXTRA[@]}")
 
-case "$SYS" in
-    ps4) PLATFORMS=(PS4) ;;
-    ps5) PLATFORMS=(PS5) ;;
-    all) PLATFORMS=(PS4 PS5) ;;
-esac
+PLATFORMS=(PS4)
 
 case "$OPT" in
     clean) ACTION="clean" ;;
@@ -221,10 +217,6 @@ configure_platform() {
         PS4)
             SDK_VAR="PS4_PAYLOAD_SDK"
             CONCURRENT_DIRS=(kstuff shellui daemon)
-            ;;
-        PS5)
-            SDK_VAR="PS5_PAYLOAD_SDK"
-            CONCURRENT_DIRS=(shellui daemon)
             ;;
     esac
 
@@ -1069,8 +1061,8 @@ delete_targets() {
             "$OUTPUT_ROOT/bin"
             "$OUTPUT_ROOT/lib"
             "$ASSETS_DIR/objects"
-            "$OUTPUT_ROOT/nexHEN.elf"
-            "$OUTPUT_ROOT/nexHEN.bin"
+            "$OUTPUT_ROOT/OrbisHEN.elf"
+            "$OUTPUT_ROOT/OrbisHEN.bin"
             "$OUTPUT_ROOT/payload.bin"
             "$OUTPUT_ROOT/generated"
             "$OUTPUT_ROOT/obj"
@@ -1249,7 +1241,7 @@ print_summary() {
     done
 
     if [[ "$result" == ok && "$PLATFORM" == PS4 ]]; then
-        for a in nexHEN.elf payload.bin; do
+        for a in OrbisHEN.elf payload.bin; do
             [[ -f "$OUTPUT_ROOT/$a" ]] || continue
             log_cont 20 "sha256" "$a $(sha256sum "$OUTPUT_ROOT/$a" | cut -d' ' -f1)"
         done
@@ -1257,9 +1249,9 @@ print_summary() {
 
     if [[ "$result" == ok ]]; then
         mkdir -p "$ROOT/output"
-        for a in nexHEN.elf payload.bin; do
+        for a in OrbisHEN.elf payload.bin; do
             [[ -f "$OUTPUT_ROOT/$a" ]] || continue
-            export_name="nexHEN-$PLATFORM.${a##*.}"
+            export_name="OrbisHEN-$PLATFORM.${a##*.}"
             [[ "$a" == payload.bin ]] && export_name="payload.bin"
             if cp -f "$OUTPUT_ROOT/$a" "$ROOT/output/$export_name"; then
                 log_cont 20 "exported" "output/$export_name"
@@ -1317,7 +1309,7 @@ build_platform_body() {
 
     log_debug "$SDK_VAR=${!SDK_VAR}"
 
-    if [[ -z "${NEXHEN_PREREQUISITES:-}" ]]; then
+    if [[ -z "${ORBISHEN_PREREQUISITES:-}" ]]; then
         run_prerequisites "$PLATFORM" || { abort_platform; return; }
     fi
 
@@ -1346,11 +1338,9 @@ build_platform_body() {
     fi
 
     run_stage common || failed=1
-    if (( ! failed )) && [[ "$PLATFORM" == PS4 ]]; then
+    if (( ! failed )); then
         run_stage kstuff || failed=1
         (( failed )) || run_stage shellui daemon || failed=1
-    elif (( ! failed )); then
-        run_stage "${CONCURRENT_DIRS[@]}" || failed=1
     fi
     (( failed )) || run_stage bootstrapper || failed=1
 
@@ -1373,7 +1363,7 @@ run_platforms_parallel() {
         starts[$platform]="$(date +%s%N)"
 
         (
-            NEXHEN_CHILD=1 "$BASH" "$ROOT/source/build_project.sh" "${CHILD_FLAGS[@]}" "${platform,,}" "$OPT" "${EXTRA[@]}" > "${outs[$platform]}" 2>&1
+            ORBISHEN_CHILD=1 "$BASH" "$ROOT/source/build_project.sh" "${CHILD_FLAGS[@]}" "${platform,,}" "$OPT" "${EXTRA[@]}" > "${outs[$platform]}" 2>&1
             echo "$?" > "$RUN_DIR/$platform.rc"
             date +%s%N > "$RUN_DIR/$platform.end"
         ) &
@@ -1400,9 +1390,9 @@ run_platforms_parallel() {
 
 OVERALL=0
 
-if (( ${#PLATFORMS[@]} > 1 )) && [[ -z "${NEXHEN_CHILD:-}" && "$OPT" == all ]]; then
+if (( ${#PLATFORMS[@]} > 1 )) && [[ -z "${ORBISHEN_CHILD:-}" && "$OPT" == all ]]; then
     if run_prerequisites all; then
-        NEXHEN_PREREQUISITES=1 run_platforms_parallel
+        ORBISHEN_PREREQUISITES=1 run_platforms_parallel
     else
         OVERALL=1
     fi

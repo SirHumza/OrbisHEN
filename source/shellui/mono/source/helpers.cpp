@@ -29,15 +29,6 @@ MonoObject *version_info() {
 #ifdef __ORBIS__
   return app_singleton("Sce.Vsh.ShellUI.AppSystem", Sysinfo);
 #endif
-#ifdef __PROSPERO__
-  MonoAssembly *assembly = mono_domain_assembly_open(Root_Domain, uilib_dll);
-
-  return assembly ? get_instance(
-                        mono_class_from_name(mono_assembly_get_image(assembly),
-                                             uilib, Sysinfo),
-                        "Instance")
-                  : nullptr;
-#endif
 }
 
 uint32_t version_handle;

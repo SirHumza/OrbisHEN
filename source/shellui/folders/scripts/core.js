@@ -17,10 +17,10 @@ along with this program; see the file COPYING. If not, see
 */
 
 (function (g) {
-  if (g.__nexhen)
+  if (g.__orbishen)
     return;
 
-  var NX = g.__nexhen = {};
+  var NX = g.__orbishen = {};
   var hasOwn = Object.prototype.hasOwnProperty;
   var access = null;
   var react = null;
@@ -36,7 +36,7 @@ along with this program; see the file COPYING. If not, see
   NX.log = function (scope, text) {
     try {
       if (g.console && g.console.log)
-        g.console.log("[nexHEN] " + scope + " " + text);
+        g.console.log("[OrbisHEN] " + scope + " " + text);
     } catch (e) {}
   };
 
@@ -191,7 +191,7 @@ along with this program; see the file COPYING. If not, see
     if (access)
       return access;
 
-    var captured = g.__nexhenRequire;
+    var captured = g.__orbishenRequire;
 
     if (captured && captured.c)
       access = {kind: "webpack", require: captured, cache: captured.c};
@@ -205,7 +205,7 @@ along with this program; see the file COPYING. If not, see
 
   function describeAccess(captured) {
     var text = "module access " + (access.kind || "none") + ", capture " +
-               (g.__nexhenCapture || "not run") + ", engine " +
+               (g.__orbishenCapture || "not run") + ", engine " +
                (typeof g.HermesInternal === "undefined" ? "not Hermes" : "Hermes") +
                ", captured require " + typeof captured + ", haul " +
                typeof g.__haul_application + ", base_dll " + typeof g.base_dll;
@@ -478,7 +478,7 @@ along with this program; see the file COPYING. If not, see
       return original.apply(this, args);
     };
 
-    wrapper.nexhen = true;
+    wrapper.orbishen = true;
 
     return wrapper;
   }
@@ -499,11 +499,11 @@ along with this program; see the file COPYING. If not, see
         continue;
 
       ["jsx", "jsxs"].forEach(function (which) {
-        if (ex[which].nexhen)
+        if (ex[which].orbishen)
           return;
 
         ex[which] = wrapElement(ex[which]);
-        wrapped += ex[which].nexhen ? 1 : 0;
+        wrapped += ex[which].orbishen ? 1 : 0;
       });
     }
 

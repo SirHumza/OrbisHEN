@@ -45,9 +45,6 @@ bool daemon_should_stop() {
 #ifdef __ORBIS__
   return daemon_stopping;
 #endif
-#ifdef __PROSPERO__
-  return false;
-#endif
 }
 
 static void *zombie_reaper(void *) {
@@ -123,26 +120,6 @@ void restart_now(bool daemon) {
   }
 #endif
 
-#ifdef __PROSPERO__
-  if (!daemon) {
-    shellui_restart_requested = true;
-    kill_process("SceShellUI");
-
-    return;
-  }
-
-  touch_file(DAEMON_RESTART_MARKER);
-
-  if (!run_payload(NAME " Daemon", 0, ASSETS_DIR "daemon.elf")) {
-    hen_log(ERROR, "[Daemon] The replacement daemon would not start");
-    remove(DAEMON_RESTART_MARKER);
-    return;
-  }
-
-  hen_log(INFO, "[Daemon] Handing over to the replacement daemon");
-
-  _exit(0);
-#endif
 }
 
 void arm_disc_pass() {
@@ -168,34 +145,6 @@ bool mount_drives(bool wanted, std::string &message) {
   return !message.empty() && message[0] == '{';
 #endif
 
-#ifdef __PROSPERO__
-  if (!wanted) {
-    int released = unmount_drives();
-
-    notify("Released %d drive(s)", released);
-    message = "Released " + std::to_string(released) + " drive(s)";
-
-    return true;
-  }
-
-  std::string tid = app_tid();
-
-  if (tid == SHELLUI_TID) {
-    notify("Will mount drives when an app opens");
-    message = "Drives will mount when an app opens";
-    return true;
-  }
-
-  if (mount_drives_for_app(tid).empty()) {
-    notify("Found no drives to mount for %s", tid.c_str());
-    message = "No drives to mount for " + tid;
-  } else {
-    notify("Mounted drives for %s", tid.c_str());
-    message = "Mounted drives for " + tid;
-  }
-
-  return true;
-#endif
 }
 
 bool apply_update(const char *path, std::string &message) {
@@ -237,21 +186,6 @@ bool apply_update(const char *path, std::string &message) {
 
   notify("Starting the update...");
 
-#ifdef __PROSPERO__
-  if (!port_open(ELFLDR_PORT)) {
-    hen_log(WARN, "[Update] No loader on port %d; starting the update directly",
-            (int)ELFLDR_PORT);
-
-    if (spawn_payload(NAME ".elf", image.data, image.size) < 0) {
-      message = "The update could not be started";
-      return false;
-    }
-
-    message = "Update started without the loader";
-
-    return true;
-  }
-#endif
 
   if (!relay_elf(image.data, image.size)) {
     message = "The update could not be started";

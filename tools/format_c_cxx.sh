@@ -25,9 +25,8 @@ DOS2UNIX="/usr/bin/dos2unix"
 
 case "${1,,}" in
     ps4) PLATFORMS=(PS4) ;;
-    ps5) PLATFORMS=(PS5) ;;
-    ""|all) PLATFORMS=(PS4 PS5) ;;
-    *) log_error "Unknown system '$1', expected ps4, ps5 or all"; exit 1 ;;
+    ""|all) PLATFORMS=(PS4) ;;
+    *) log_error "Unknown system '$1', expected ps4 or all"; exit 1 ;;
 esac
 
 if [ ! -x "$CLANG_FORMAT" ]; then

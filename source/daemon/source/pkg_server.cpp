@@ -37,7 +37,7 @@ along with this program; see the file COPYING. If not, see
 
 extern "C" const char _binary_index_html_start[], _binary_index_html_end[];
 
-constexpr uint16_t server_port = NEXHEN_PKG_PORT;
+constexpr uint16_t server_port = ORBISHEN_PKG_PORT;
 
 constexpr size_t target_limit = 1023;
 

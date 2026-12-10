@@ -38,10 +38,6 @@ static int debug_open_delay = 0;
 const char *debug_settings_file() { return kDebugSettingsFile; }
 
 const char *debug_settings_root() {
-#ifdef __PROSPERO__
-  if (number_setting(SHELLUI_NUMBER_DEBUG_MENU) == SHELLUI_DEBUG_MENU_MINI)
-    return toolbox_entry_id;
-#endif
 
   return kDebugSettingsRoot;
 }
@@ -59,11 +55,6 @@ bool debug_settings_pressed(MonoObject *scene) {
   if (number_setting(SHELLUI_NUMBER_DEBUG_WARNED))
     return true;
 
-#ifdef __PROSPERO__
-  save_number_setting(SHELLUI_NUMBER_DEBUG_WARNED, 1);
-
-  return true;
-#endif
 
   if (debug_open_delay)
     return false;
@@ -118,48 +109,3 @@ bool debug_notice_accepted() {
   return false;
 }
 
-#ifdef __PROSPERO__
-
-namespace {
-constexpr const char *kDebugGameFile = "stock_debug_settings_game.xml";
-}
-
-std::string stock_debug_xml(const std::string &stock) {
-  XMLDocument doc;
-
-  if (stock.empty() || doc.Parse(stock.c_str(), stock.size()) != XML_SUCCESS)
-    return {};
-
-  static constexpr std::string_view game = "debug_settings_game.xml";
-  std::vector<XMLElement *> pending{doc.RootElement()};
-  bool changed = false;
-
-  while (!pending.empty()) {
-    XMLElement *element = pending.back();
-
-    pending.pop_back();
-
-    for (XMLElement *child = element ? element->FirstChildElement() : nullptr;
-         child; child = child->NextSiblingElement()) {
-      const char *file = child->Attribute("file");
-
-      if (file && std::string_view(file).ends_with(game)) {
-        child->SetAttribute("file", kDebugGameFile);
-        changed = true;
-      }
-
-      pending.push_back(child);
-    }
-  }
-
-  if (!changed)
-    return {};
-
-  XMLPrinter printer;
-
-  doc.Print(&printer);
-
-  return printer.CStr();
-}
-
-#endif

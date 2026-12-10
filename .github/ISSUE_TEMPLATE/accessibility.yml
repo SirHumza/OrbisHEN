@@ -22,7 +22,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Use this to describe a barrier that makes nexHEN difficult or impossible to use, or an accessibility improvement. You do not need to share a diagnosis or personal medical information.
+        Use this to describe a barrier that makes OrbisHEN difficult or impossible to use, or an accessibility improvement. You do not need to share a diagnosis or personal medical information.
 
   - type: dropdown
     id: console
@@ -40,7 +40,7 @@ body:
     id: barrier
     attributes:
       label: What is difficult or inaccessible?
-      description: Name the nexHEN screen or action and describe the barrier. You can focus on the interaction without sharing personal details.
+      description: Name the OrbisHEN screen or action and describe the barrier. You can focus on the interaction without sharing personal details.
       placeholder: On the ... screen, I cannot ... because ...
     validations:
       required: true

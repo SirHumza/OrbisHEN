@@ -34,26 +34,8 @@ LIB_STRIP       := @:
 BLOB_OBJCOPY    := $(OBJCOPY)
 BLOB_FLAGS      := --rename-section .data=.rodata,alloc,load,readonly,data,contents
 
-else ifeq ($(PLATFORM),PS5)
-
-ifdef PS5_PAYLOAD_SDK
-    include $(PS5_PAYLOAD_SDK)/toolchain/prospero.mk
 else
-    $(error PS5_PAYLOAD_SDK is undefined)
-endif
-
-OUT             := ../../output/PS5
-PLATFORM_SRC    :=
-PTRACE_PLATFORM := ps5
-ARCH_FLAGS      :=
-C_STD           := -std=c11
-CXX_EXTRA       :=
-LIB_STRIP       = $(STRIP) --strip-unneeded --strip-debug $@
-BLOB_OBJCOPY    := objcopy
-BLOB_FLAGS      :=
-
-else
-    $(error PLATFORM must be PS4 or PS5)
+    $(error PLATFORM must be PS4)
 endif
 
 .DEFAULT_GOAL := all

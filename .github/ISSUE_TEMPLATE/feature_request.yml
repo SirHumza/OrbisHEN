@@ -48,9 +48,9 @@ body:
   - type: textarea
     id: outcome
     attributes:
-      label: What would you like nexHEN to do?
-      description: Describe the result from your point of view. Mention where in nexHEN you expect to use it, if you know.
-      placeholder: It would help if nexHEN could ...
+      label: What would you like OrbisHEN to do?
+      description: Describe the result from your point of view. Mention where in OrbisHEN you expect to use it, if you know.
+      placeholder: It would help if OrbisHEN could ...
     validations:
       required: true
 

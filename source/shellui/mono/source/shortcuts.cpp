@@ -189,9 +189,9 @@ void run_shortcut() {
   MonoRoot uri((MonoObject *)mono_string_new(
       Root_Domain,
       wanted == kShortcutCheats
-          ? "pssettings:play?mode=settings&function=nexhen_toolbox&"
+          ? "pssettings:play?mode=settings&function=orbishen_toolbox&"
             "section=cheats"
-          : "pssettings:play?mode=settings&function=nexhen_toolbox"));
+          : "pssettings:play?mode=settings&function=orbishen_toolbox"));
   bool ok =
       uri.get() && boot_and_add((MonoString *)uri.get(), nullptr, nullptr);
 
@@ -205,63 +205,3 @@ bool home_finished() {
 
 #endif
 
-#ifdef __PROSPERO__
-
-constexpr int kCaptureQuick = 0;
-
-static void *open_uri_thread(void *arg) {
-  std::string *uri = static_cast<std::string *>(arg);
-  launch_by_uri(uri->c_str());
-
-  delete uri;
-
-  return nullptr;
-}
-
-static bool run_share_shortcut(unsigned trigger) {
-  const char *uri = number_setting(SHELLUI_NUMBER_SHORTCUT_CHEATS) == trigger
-                        ? NAME "?Cheats"
-                    : number_setting(SHELLUI_NUMBER_SHORTCUT_TOOLBOX) == trigger
-                        ? HOMEUI_NAV_URI
-                        : nullptr;
-
-  if (!uri)
-    return false;
-
-  std::string *copy = new std::string(uri);
-  pthread_t thread;
-
-  if (pthread_create(&thread, nullptr, open_uri_thread, copy)) {
-    delete copy;
-    return false;
-  }
-
-  pthread_detach(thread);
-
-  return true;
-}
-
-void on_share_button_detour(MonoObject *data) {
-  if (run_share_shortcut(SHELLUI_SHORTCUT_TAP))
-    return;
-
-  OnShareButton_orig(data);
-}
-
-void capture_screen_detour(MonoObject *instance, int user, long device,
-                           int type, MonoString *format, MonoObject *capacity) {
-  if (type == kCaptureQuick && run_share_shortcut(SHELLUI_SHORTCUT_HOLD))
-    return;
-
-  CaptureScreen_orig(instance, user, device, type, format, capacity);
-}
-
-void capture_screen_old_detour(MonoObject *instance, int user, long device,
-                               int type, MonoObject *capacity) {
-  if (type == kCaptureQuick && run_share_shortcut(SHELLUI_SHORTCUT_HOLD))
-    return;
-
-  CaptureScreenOld_orig(instance, user, device, type, capacity);
-}
-
-#endif

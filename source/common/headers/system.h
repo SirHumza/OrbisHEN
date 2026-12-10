@@ -29,7 +29,7 @@ along with this program; see the file COPYING. If not, see
 
 #ifdef __ORBIS__
 
-static inline void prepare_notification(nexhen_notification *request,
+static inline void prepare_notification(orbishen_notification *request,
                                         const char *message) {
   request->target_id = -1;
   request->use_icon_uri = 1;
@@ -119,12 +119,6 @@ int listen_on(uint32_t host, int port, int backlog = 4,
               bool reuse_port = false);
 bool port_open(int port);
 
-#ifdef __PROSPERO__
-
-#define BUILD_IOVEC(str)                                                       \
-  { .iov_base = (void *)(str), .iov_len = strlen(str) + 1 }
-
-#endif
 
 #endif
 

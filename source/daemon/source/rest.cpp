@@ -176,9 +176,6 @@ void prepare_for_rest(const char *why) {
   pause_services();
   sync_external_drives(false);
 #endif
-#ifdef __PROSPERO__
-  unmount_sandboxes();
-#endif
 }
 
 static void resume_after_rest(const char *why) {

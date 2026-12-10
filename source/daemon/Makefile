@@ -22,14 +22,8 @@ ifeq ($(PLATFORM),PS4)
     else
         $(error PS4_PAYLOAD_SDK is undefined)
     endif
-else ifeq ($(PLATFORM),PS5)
-    ifdef PS5_PAYLOAD_SDK
-        include $(PS5_PAYLOAD_SDK)/toolchain/prospero.mk
-    else
-        $(error PS5_PAYLOAD_SDK is undefined)
-    endif
 else
-    $(error PLATFORM must be PS4 or PS5)
+    $(error PLATFORM must be PS4)
 endif
 
 .DEFAULT_GOAL := all
@@ -76,16 +70,6 @@ CFLAGS       := $(BASEFLAGS) -std=gnu11
 CXXFLAGS     := $(BASEFLAGS) -std=c++2b -fno-exceptions -fno-rtti
 LIBS         := -Wl,--start-group $(COMMONLIB) $(KSTUFFLIB) $(PTRACELIB) -Wl,--end-group -lkernel_sys -lpthread -lSceSystemService -lSceUserService -lSceSysmodule
 LINK_DEPS    := $(COMMONLIB) $(PTRACELIB) $(KSTUFFLIB)
-
-else
-
-BLOB_OBJCOPY := objcopy
-BLOB_FLAGS   :=
-
-BASEFLAGS    := -Oz $(if $(DEBUG),-g) -Wall -Werror -ffunction-sections -fdata-sections -fno-exceptions -fno-rtti $(INCFLAGS) -MMD -MP
-CXXFLAGS     := $(BASEFLAGS) -std=c++2b
-LIBS         := -Wl,--gc-sections $(COMMONLIB) $(PTRACELIB) -lkernel_sys -lSceNotification -lSceSystemService -lSceSysCore -lSceUserService -lSceSysmodule -lSceNetCtl -lSceNet $(KERNEL_RW_WRAP)
-LINK_DEPS    := $(COMMONLIB) $(PTRACELIB)
 
 endif
 

@@ -43,7 +43,7 @@ constexpr const char *tester_lines[] = {
 
 constexpr const char *reference_lines[] = {
     "etaHEN (+ its forks)   PS4-HEN   Orbis Toolbox",
-    "kstuff   NineS   OpenOrbis", "PS4/PS5 Payload SDK   elfldr   StubMaker",
+    "kstuff   NineS   OpenOrbis", "PS4 Payload SDK   elfldr   StubMaker",
     "MinHook   nlohmann/json   TinyXML-2",
     "tiny-AES-c   XZ Embedded   psdevwiki.com"};
 
@@ -90,18 +90,13 @@ void append_qr_text(XMLDocument &doc, XMLElement *list, const char *page) {
   if (strcmp(page, "id_qr_support"))
     return;
 
-#ifdef __ORBIS__
   constexpr size_t reserved = 8;
-#endif
-#ifdef __PROSPERO__
-  constexpr size_t reserved = 4;
-#endif
 
   static const char *const lines[] = {
       "Consider a small donation @ https://www.github.com/sponsors/ItsJokerZz "
       "<3",
       "Found a bug? Please report it @ "
-      "https://github.com/ItsJokerZz/nexHEN/issues",
+      "https://github.com/SirHumza/OrbisHEN/issues",
       "Feel free to hang out in the community Discord @ "
       "https://discord.gg/RjG4Whf",
       "This is not a support focused server, so please report issues on the "

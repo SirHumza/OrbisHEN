@@ -15,21 +15,21 @@
 # <http://www.gnu.org/licenses/>.
 
 name: Question or help
-description: Ask how to use nexHEN or understand a feature.
+description: Ask how to use OrbisHEN or understand a feature.
 title: "[Question] "
 labels: ["question"]
 body:
   - type: markdown
     attributes:
       value: |
-        Use this for usage questions or help understanding nexHEN. If something is broken, use **Bug report** instead. For private account or console details, do not post them here.
+        Use this for usage questions or help understanding OrbisHEN. If something is broken, use **Bug report** instead. For private account or console details, do not post them here.
 
   - type: dropdown
     id: topic
     attributes:
       label: What is your question about?
       options:
-        - Installing or starting nexHEN
+        - Installing or starting OrbisHEN
         - Toolbox or settings
         - Home screen or folders
         - Payloads or plugins
@@ -67,8 +67,8 @@ body:
   - type: input
     id: firmware
     attributes:
-      label: System software and nexHEN version (if relevant)
-      placeholder: e.g. PS5 10.01, nexHEN v1.05 build 29
+      label: System software and OrbisHEN version (if relevant)
+      placeholder: e.g. PS5 10.01, OrbisHEN v1.05 build 29
 
   - type: checkboxes
     id: checks

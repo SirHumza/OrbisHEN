@@ -41,7 +41,7 @@ struct service_definition {
 inline constexpr service_definition service_payloads[] = {
     {ELFLDR, "elfldr", "elfldr.elf", ELFLDR_PORT},
 #ifdef __ORBIS__
-    {BINSRV, "binsrv", "binldr.elf", NEXHEN_PAYLOAD_PORT},
+    {BINSRV, "binsrv", "binldr.elf", ORBISHEN_PAYLOAD_PORT},
 #endif
     {FTPSRV, "ftpsrv", "ftpsrv.elf", 2121},
     {KLOGSRV, "klogsrv", "klogsrv.elf", 3232},
@@ -130,13 +130,5 @@ void *map_executable(size_t size);
 
 #endif
 
-#ifdef __PROSPERO__
-
-pid_t spawn_payload(const char *name, uint8_t *start, size_t size);
-pid_t spawn_payload(char *argv[], uint8_t *start, size_t size);
-bool run_payload(const char *name, int port, const char *path,
-                 uint8_t *fallback = nullptr, size_t fallback_size = 0);
-
-#endif
 
 #endif

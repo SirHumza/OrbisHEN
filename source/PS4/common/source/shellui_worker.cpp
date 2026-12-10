@@ -968,7 +968,7 @@ int worker_start(pid_t pid, uint8_t *elf, size_t elf_size) {
 
   intptr_t create_result = -1;
   uint64_t args[6];
-  const char thread_name[] = "nexHEN Bootstrap";
+  const char thread_name[] = "OrbisHEN Bootstrap";
   intptr_t entry = load_worker(pid, elf, elf_size, &image, &image_size);
 
   if (!entry)

@@ -53,7 +53,7 @@ static pid_t daemon_pid(void) {
 }
 
 void notify_line(const char *text) {
-  nexhen_notification request{};
+  orbishen_notification request{};
 
   prepare_notification(&request, text);
   api->notify_fn(0, &request, sizeof(request), 0);
@@ -72,7 +72,7 @@ static bool first_load_since_boot() {
 }
 
 static void notify_loaded(const char *message) {
-  nexhen_notification request{};
+  orbishen_notification request{};
 
   prepare_notification(&request, message);
   api->notification_result = api->notify_fn(0, &request, sizeof(request), 0);

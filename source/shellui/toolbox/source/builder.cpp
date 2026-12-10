@@ -44,9 +44,6 @@ std::string hex_id(const char *prefix, const std::string &text) {
 }
 #endif
 
-#ifdef __PROSPERO__
-constexpr const char *kSettingsPlugin = "debug_settings_plugin";
-#endif
 
 void set_icon(XMLElement *element, const char *name) {
   element->SetAttribute("icon", icon_path(name).c_str());
@@ -107,11 +104,6 @@ std::string daemon_list(int command) {
   default:
     return {};
   }
-#endif
-#ifdef __PROSPERO__
-  std::string blob;
-
-  return ipc_send(LIST, {(int32_t)command}, &blob) ? blob : std::string();
 #endif
 }
 
@@ -186,9 +178,6 @@ std::string print_settings_doc(XMLDocument &doc) {
 #ifdef __ORBIS__
   return std::string("\xef\xbb\xbf") + printer.CStr();
 #endif
-#ifdef __PROSPERO__
-  return printer.CStr();
-#endif
 }
 
 #ifdef __ORBIS__
@@ -247,9 +236,6 @@ std::string row_id(const char *prefix, const std::string &key, size_t index) {
 #ifdef __ORBIS__
   return hex_id(prefix, key);
 #endif
-#ifdef __PROSPERO__
-  return prefix + std::to_string(index + 1);
-#endif
 }
 
 std::string running_title_id() {
@@ -264,40 +250,17 @@ std::string running_title_id() {
 
   return tid ? tid : "";
 #endif
-#ifdef __PROSPERO__
-  return is_app_running() ? app_tid() : std::string();
-#endif
 }
 
 bool game_running() {
 #ifdef __ORBIS__
   return plugin_target() > 0;
 #endif
-#ifdef __PROSPERO__
-  return is_app_running();
-#endif
 }
 
-#ifdef __PROSPERO__
-std::string doubled_slashes(const std::string &path) {
-  std::string doubled;
-
-  for (char c : path) {
-    doubled += c;
-
-    if (c == '/')
-      doubled += '/';
-  }
-
-  return doubled;
-}
-#endif
 
 std::string icon_path(const char *name) {
 #ifdef __ORBIS__
   return std::string("file:///user" ICONS_DIR "icon_") + name + ".png";
-#endif
-#ifdef __PROSPERO__
-  return doubled_slashes(std::string(ICONS_DIR "icon_") + name + ".png");
 #endif
 }

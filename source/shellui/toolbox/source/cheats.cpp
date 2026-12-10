@@ -40,9 +40,6 @@ struct CheatRow {
 
 std::string cheat_tab;
 
-#ifdef __PROSPERO__
-std::vector<std::string> cheat_tab_files;
-#endif
 
 std::vector<CheatRow> cheat_rows() {
   std::vector<CheatRow> rows;
@@ -74,9 +71,6 @@ std::vector<std::string> current_cheat_files() {
 #ifdef __ORBIS__
   return cheat_files(cheat_rows());
 #endif
-#ifdef __PROSPERO__
-  return cheat_tab_files;
-#endif
 }
 
 size_t cheat_tab_index(const std::vector<std::string> &files) {
@@ -89,15 +83,6 @@ size_t cheat_tab_index(const std::vector<std::string> &files) {
 void append_cheats(XMLDocument &doc, XMLElement *list) {
   bool running = game_running();
 
-#ifdef __PROSPERO__
-  cheat_tab_files.clear();
-  cheat_enabled_ids.clear();
-
-  if (!running) {
-    list->SetAttribute("initial_focus_to", "id_config_cheats_source");
-    return;
-  }
-#endif
 
   const std::vector<CheatRow> rows = cheat_rows();
   const std::vector<std::string> files = cheat_files(rows);
@@ -105,13 +90,6 @@ void append_cheats(XMLDocument &doc, XMLElement *list) {
   std::string first;
   size_t count = 0;
 
-#ifdef __PROSPERO__
-  cheat_tab_files = files;
-
-  for (const CheatRow &row : rows)
-    if (row.enabled)
-      cheat_enabled_ids.push_back(kCheatPrefix + std::to_string(row.index));
-#endif
 
   if (files.size() > 1)
     add_label(doc, list, "id_cheats_tab",
@@ -148,10 +126,6 @@ void append_cheats(XMLDocument &doc, XMLElement *list) {
               "fetch them.",
               true);
 
-#ifdef __PROSPERO__
-  if (!first.empty())
-    list->SetAttribute("initial_focus_to", first.c_str());
-#endif
 }
 
 size_t cheat_tab_count() { return current_cheat_files().size(); }

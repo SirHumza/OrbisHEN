@@ -76,18 +76,10 @@ typedef struct {
   int32_t unknown1, unknown2, app_id, error_number, unknown3;
   unsigned char use_icon_uri;
   char message[1024], icon_uri[1024], reserved[1024];
-} nexhen_notification;
+} orbishen_notification;
 
 #endif
 
-#ifdef __PROSPERO__
-
-struct notify_request {
-  char useless1[45];
-  char message[3075];
-};
-
-#endif
 
 typedef char
     SceAppInstallPlayGoScenarioId[SCE_APP_INSTALL_PLAYGO_SCENARIO_ID_SIZE];
@@ -203,21 +195,6 @@ static_assert(sizeof(DceFlipStatus) == 72);
 
 #define REGMGR_KEY_HOME_TITLE_IDS 2013448470u
 
-#ifdef __PROSPERO__
-#define PROC_VMSPACE_OFFSET 0x200
-#define VMSPACE_ROOT_ENTRY 0x08
-#define VMSPACE_NUM_ENTRIES 0x1A8
-#define VMSPACE_ENTRY_OFFSET 0x58
-#define VMSPACE_ENTRY_PROT 0x64
-#define VMSPACE_ENTRY_NAME 0x142
-#else
-#define PROC_VMSPACE_OFFSET 0x168
-#define VMSPACE_ROOT_ENTRY 0x00
-#define VMSPACE_NUM_ENTRIES 0x100
-#define VMSPACE_ENTRY_OFFSET 0x50
-#define VMSPACE_ENTRY_PROT 0x5C
-#define VMSPACE_ENTRY_NAME 0x8D
-#endif
 
 struct lnc_app_param {
   uint32_t size;
@@ -246,8 +223,6 @@ int sceKernelGetProcessName(int pid, char *name);
 void sceKernelSetProcessName(const char *name);
 
 int sceKernelMprotect(void *addr, size_t len, int prot);
-
-int sceKernelGetProsperoSystemSwVersion(struct OrbisKernelSwVersion *sw);
 
 int sceKernelGetCpuTemperature(int *out);
 int sceKernelGetSocSensorTemperature(int unk, int *out);
@@ -300,13 +275,9 @@ int sceUserServiceGetForegroundUser(int *userId);
 int sceKernelGetAppInfo(pid_t pid, struct app_info *info);
 
 #ifdef __ORBIS__
-int sceKernelSendNotificationRequest(int, nexhen_notification *, size_t, int);
+int sceKernelSendNotificationRequest(int, orbishen_notification *, size_t, int);
 #endif
 
-#ifdef __PROSPERO__
-int sceKernelSendNotificationRequest(int device, struct notify_request *request,
-                                     size_t size, int blocking);
-#endif
 
 #ifdef __cplusplus
 }

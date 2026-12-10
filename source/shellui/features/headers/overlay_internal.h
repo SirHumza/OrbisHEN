@@ -62,23 +62,12 @@ inline bool cpu_temperature(int &celsius) {
 #ifdef __ORBIS__
   return api->cpu_temperature && !api->cpu_temperature(&celsius);
 #endif
-#ifdef __PROSPERO__
-  return sceKernelGetCpuTemperature(&celsius) == 0;
-#endif
 }
 
 #ifdef __ORBIS__
 inline const char *fps_placeholder() { return "N/A"; }
 #endif
 
-#ifdef __PROSPERO__
-inline const char *fps_placeholder() {
-  static unsigned step = 0;
-  static const char *const frames[] = {"LOADING.", "LOADING..", "LOADING..."};
-
-  return frames[step++ % 3];
-}
-#endif
 
 inline void write_degrees(char *text, int celsius, bool fahrenheit) {
   snprintf(text, kReadingSize, "%d °%c",

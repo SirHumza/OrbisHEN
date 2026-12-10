@@ -42,10 +42,6 @@ inline constexpr const char *kDebugSettingsFile =
 #define SHARE_BUTTON "Share"
 #endif
 
-#ifdef __PROSPERO__
-inline constexpr const char *kDebugSettingsFile = "stock_debug_settings.xml";
-#define SHARE_BUTTON "Create"
-#endif
 
 inline constexpr size_t kMaxRows = 64;
 
@@ -300,24 +296,20 @@ inline constexpr ToolboxItem toolbox_items[] = {
     {"id_debug", "id_restart_shellui", "Reload ShellUI", "button",
      "Reloads the " NAME " ShellUI worker", "refresh"},
 #endif
-#ifdef __PROSPERO__
-    {"id_debug", "id_restart_shellui", "Reload ShellUI", "button",
-     "Restarts ShellUI and loads " NAME " into it again", "refresh"},
-#endif
     {"id_debug", "id_restart_daemon", "Restart Daemon", "button",
      "Restarts " NAME " while keeping service payloads running", "sync"},
-    {"", "id_nexhen_debug_settings", "Debug Settings", "link",
+    {"", "id_orbishen_debug_settings", "Debug Settings", "link",
      "The console's own debug settings", "wrench"},
     {"", "id_button_update_toolbox", "Update " NAME_SYM, "button",
      "Checks for and installs updates", "update"},
     {"", "id_credits", "About", "setting_list", "Version, credits and support",
      "about"},
     {"id_credits", "id_about_credits", "Credits", "setting_list",
-     "The people who made nexHEN", nullptr},
+     "The people who made OrbisHEN", nullptr},
     {"id_credits", "id_about_testers", "Testers", "setting_list",
-     "The people who tested nexHEN", nullptr},
+     "The people who tested OrbisHEN", nullptr},
     {"id_credits", "id_about_references", "References", "setting_list",
-     "The projects nexHEN builds on", nullptr},
+     "The projects OrbisHEN builds on", nullptr},
     {"id_credits", "id_qr_support", "Support", "setting_list",
      "Donate, report issues, hang out", nullptr},
 };
@@ -393,7 +385,3 @@ std::vector<std::string> split_titles(const char *list);
 bool cheat_toggle_value(const std::string &id, bool &enabled);
 #endif
 
-#ifdef __PROSPERO__
-std::string doubled_slashes(const std::string &path);
-std::string folder_pick_xml();
-#endif

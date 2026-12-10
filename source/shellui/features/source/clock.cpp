@@ -43,9 +43,6 @@ constexpr unsigned kPassFrames = 30;
 constexpr const char *kRtcImage = "/app0/psm/Application/platform.dll";
 #endif
 
-#ifdef __PROSPERO__
-constexpr const char *kRtcImage = "Sce.Vsh.ShellUI.Legacy.dll";
-#endif
 
 RtcDateTime civil_time(int64_t seconds) {
   int64_t days = seconds / 86400;
@@ -144,16 +141,6 @@ void run_clock_pass() {
   ssize_t size = api->read_fn(fd, text, sizeof(text) - 1);
 
   api->close_fn(fd);
-#endif
-#ifdef __PROSPERO__
-  int fd = open(CLOCK_MARKER, O_RDONLY);
-
-  if (fd < 0)
-    return;
-
-  ssize_t size = read(fd, text, sizeof(text) - 1);
-
-  close(fd);
 #endif
 
   unlink(CLOCK_MARKER);

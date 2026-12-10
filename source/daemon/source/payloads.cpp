@@ -277,7 +277,7 @@ static constexpr uint64_t process_magic = 0x4e48504c50494431ULL;
 static std::string pid_path(const std::string &name) {
   char path[128];
 
-  snprintf(path, sizeof(path), PAYLOAD_TMP "nexhen-payload-%016llx.pid",
+  snprintf(path, sizeof(path), PAYLOAD_TMP "orbishen-payload-%016llx.pid",
            (unsigned long long)fnv_hash(name.data(), name.size()));
   return path;
 }
@@ -412,93 +412,6 @@ static bool forward_payload(const std::string &name, const uint8_t *data,
 
 #endif
 
-#ifdef __PROSPERO__
-
-static std::string pid_path(const std::string &name) {
-  return PAYLOAD_TMP + name + ".pid";
-}
-
-static int record_payload(const std::string &name, pid_t pid) {
-  hen_tmp_prepare();
-
-  FILE *f = fopen(pid_path(name).c_str(), "w");
-
-  if (!f)
-    return -1;
-
-  fprintf(f, "%d", pid);
-
-  return fclose(f) == 0 ? 1 : -1;
-}
-
-static pid_t payload_pid(const std::string &name,
-                         const std::vector<process_info> &processes) {
-  pid_t recorded = -1;
-
-  if (FILE *f = fopen(pid_path(name).c_str(), "r")) {
-    if (fscanf(f, "%d", &recorded) != 1)
-      recorded = -1;
-
-    fclose(f);
-  }
-
-  pid_t named = -1;
-
-  for (const process_info &process : processes) {
-    if (recorded > 0 && process.process_id == recorded)
-      return recorded;
-
-    if (process.name == name)
-      named = process.process_id;
-  }
-
-  if (named > 0)
-    record_payload(name, named);
-  else
-    remove(pid_path(name).c_str());
-
-  return named;
-}
-
-static pid_t launch(const std::string &name, const MappedFile &image,
-                    std::string &message) {
-  pid_t pid = spawn_payload(name.c_str(), image.data, image.size);
-
-  if (pid <= 0)
-    message = "The payload could not be started";
-
-  return pid;
-}
-
-static bool forward_payload(const std::string &name, const uint8_t *data,
-                            size_t size, std::string &message) {
-  if (!data || !size || name.find('/') != std::string::npos) {
-    message = "Invalid payload";
-    return false;
-  }
-
-  std::vector<uint8_t> image(data, data + size);
-
-  if (!elf_valid(image.data(), image.size())) {
-    message = "Only ELF payloads can be started on PS5";
-    return false;
-  }
-
-  pid_t pid = spawn_payload(name.c_str(), image.data(), image.size());
-
-  if (pid <= 0) {
-    message = "The payload could not be started";
-    return false;
-  }
-
-  hen_log(PASS, "[Payload] Started %s as PID %d", name.c_str(), pid);
-  message = "Started " + name + " as PID " + std::to_string(pid);
-
-  return true;
-}
-
-#endif
-
 static bool switch_payload(const std::string &name, int wanted,
                            std::string &message) {
   std::lock_guard<std::mutex> lock(payload_process_mutex);
@@ -581,11 +494,6 @@ bool launch_payload(const std::string &name, const std::string &requested,
 
   std::string path = requested;
 
-#ifdef __PROSPERO__
-  if (path.starts_with("/data/"))
-    path = "/user" + path;
-#endif
-
   if (path == payload_path(name))
     return set_payload_running(name, -1, message);
 
@@ -622,20 +530,8 @@ static void autoload() {
     if (!switch_payload(name, 1, message))
       hen_log(FAIL, "[Payload] Autoload %s failed (%s)", name.c_str(),
               message.c_str());
-
-#ifdef __PROSPERO__
-    sleep(1);
-#endif
   }
 }
-
-#ifdef __PROSPERO__
-
-void autoload_payloads() { autoload(); }
-
-#endif
-
-#ifdef __ORBIS__
 
 static std::atomic_bool autoload_pending{false};
 
@@ -652,5 +548,3 @@ void run_pending_autoload() {
   if (autoload_pending.exchange(false))
     autoload();
 }
-
-#endif

@@ -16,9 +16,6 @@ along with this program; see the file COPYING. If not, see
 <http://www.gnu.org/licenses/>.
 */
 
-#ifdef __PROSPERO__
-#include "json.h"
-#endif
 
 #include "globals.h"
 #include "log.h"
@@ -391,15 +388,6 @@ int listen_on(uint32_t host, int port, int backlog, bool reuse_port) {
 
   setsockopt(listener, SOL_SOCKET, SO_REUSEADDR, &yes, sizeof(yes));
 
-#ifdef __PROSPERO__
-  if (reuse_port) {
-    setsockopt(listener, SOL_SOCKET, SO_NOSIGPIPE, &yes, sizeof(yes));
-
-#ifdef SO_REUSEPORT
-    setsockopt(listener, SOL_SOCKET, SO_REUSEPORT, &yes, sizeof(yes));
-#endif
-  }
-#endif
 
   sockaddr_in address{};
 
@@ -453,9 +441,6 @@ void block_updates() {
   if (result < 0)
     hen_log(INFO, "[Boot] Update partition not unmounted: %s", strerror(errno));
 
-#ifdef __PROSPERO__
-  kill_process("SceUpdatePupUtil");
-#endif
 }
 
 int notify(const char *format, ...) {
@@ -478,80 +463,13 @@ int notify(const char *format, ...) {
   }
 
 #ifdef __ORBIS__
-  nexhen_notification request = {0};
+  orbishen_notification request = {0};
 
   prepare_notification(&request, message);
 
   return sceKernelSendNotificationRequest(0, &request, sizeof(request), 0);
 #endif
 
-#ifdef __PROSPERO__
-  using json = nlohmann::json;
-
-  struct timespec now {};
-  char created[32], expires[32];
-
-  clock_gettime(CLOCK_REALTIME, &now);
-
-  for (int later = 0; later < 2; ++later) {
-    const time_t at = now.tv_sec + later * 30;
-    struct tm parts {};
-
-    gmtime_r(&at, &parts);
-    snprintf(later ? expires : created, sizeof(created),
-             "%04d-%02d-%02dT%02d:%02d:%02d.%03ldZ", parts.tm_year + 1900,
-             parts.tm_mon + 1, parts.tm_mday, parts.tm_hour, parts.tm_min,
-             parts.tm_sec, (long)(now.tv_nsec / 1000000));
-  }
-
-  json toast;
-  json &raw = toast["rawData"];
-  json &view = raw["viewData"];
-  json &summary = raw["platformViews"]["previewDisabled"]["viewData"];
-
-  raw["viewTemplateType"] =
-      action_uri ? "InteractiveToastTemplateB" : "ToastTemplateB";
-  raw["channelType"] = "Downloads";
-  raw["useCaseId"] = nullptr;
-  raw["toastOverwriteType"] = "No";
-  raw["isImmediate"] = true;
-  raw["priority"] = 100;
-
-  view["icon"] = {{"type", "Url"},
-                  {"parameters", {{"url", ICONS_DIR "logo.png"}}}};
-  view["message"]["body"] = message;
-  view["subMessage"]["body"] =
-      std::string(NAME_SYM " ") + version_name + " by ItsJokerZz";
-
-  if (action_uri) {
-    json &action = view["actions"].emplace_back();
-
-    action["actionName"] = action_text;
-    action["actionType"] = "DeepLink";
-    action["defaultFocus"] = true;
-    action["parameters"]["actionUrl"] = action_uri;
-  }
-
-  summary["icon"] = {{"type", "Predefined"},
-                     {"parameters", {{"icon", "download"}}}};
-  summary["message"]["body"] = std::string(NAME) + " Notification";
-
-  toast["createdDateTime"] = created;
-  toast["updatedDateTime"] = created;
-  toast["expirationDateTime"] = expires;
-  toast["localNotificationId"] =
-      std::to_string(0x05F5E100 + arc4random_uniform(0x3B9AC9FF));
-
-  if (!sceNotificationSend(SCE_NOTIFICATION_LOCAL_USER_ID_SYSTEM, true,
-                           toast.dump().c_str()))
-    return 0;
-
-  notify_request request{};
-
-  snprintf(request.message, sizeof(request.message) - 2, "%s", message);
-
-  return sceKernelSendNotificationRequest(0, &request, sizeof(request), 0);
-#endif
 }
 
 static void *sce_dlsym(int handle, const char *symbol) {
@@ -581,15 +499,6 @@ int launch_by_uri(const char *uri) {
   if (state < 0) {
     state = 0;
 
-#ifdef __PROSPERO__
-    static const char *const paths[] = {
-        "/system_ex/common_ex/lib/libSceShellUIUtil.sprx", nullptr};
-#else
-    static const char *const paths[] = {
-        "/system/common/lib/libSceShellUIUtil.sprx",
-        "/system_ex/common_ex/lib/libSceShellUIUtil.sprx",
-        "libSceShellUIUtil.sprx", nullptr};
-#endif
 
     int handle = -1;
 

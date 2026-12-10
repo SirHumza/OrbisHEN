@@ -32,9 +32,6 @@ MonoClass *family_class(const char *name, const char **family = nullptr) {
 #ifdef __ORBIS__
   const char *families[] = {pui_ui2, pui_ui3};
 #endif
-#ifdef __PROSPERO__
-  const char *families[] = {pui_ui3, pui_ui2};
-#endif
 
   for (const char *name_space : families) {
     MonoClass *klass = pui_class(name_space, name);
@@ -82,9 +79,6 @@ MonoObject *spannable_from_text(const char *text) {
 void ui_notify(const char *text) {
 #ifdef __ORBIS__
   notify_line(text);
-#endif
-#ifdef __PROSPERO__
-  notify("%s", text);
 #endif
 }
 
@@ -340,9 +334,6 @@ MonoImage *get_dll_image(const char *dll_file) {
     candidates.push_back(
         std::string("/system_ex/app/NPXS20001/psm/Application/") + dll_file);
 #endif
-#ifdef __PROSPERO__
-    candidates.push_back(std::string("/system_ex/common_ex/lib/") + dll_file);
-#endif
   }
 
   for (const std::string &path : candidates) {
@@ -392,9 +383,6 @@ MonoClass *pui_class(const char *name_space, const char *klass) {
 uint64_t method_address(MonoMethod *method) {
 #ifdef __ORBIS__
   return Root_Domain ? (uint64_t)mono_aot_get_method(Root_Domain, method) : 0;
-#endif
-#ifdef __PROSPERO__
-  return (uint64_t)mono_compile_method(method);
 #endif
 }
 
@@ -703,12 +691,6 @@ MonoObject *create_image(const char *name, float x, float y, float width,
 
   if (load)
     invoke_managed(load, nullptr, args, &ok);
-#endif
-#ifdef __PROSPERO__
-  void *args[] = {path.get()};
-
-  if (MonoMethod *load = find_method(klass, "LoadAsync", 1))
-    invoke_managed(load, object, args, &ok);
 #endif
 
   if (!ok) {

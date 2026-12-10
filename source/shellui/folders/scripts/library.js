@@ -17,7 +17,7 @@ along with this program; see the file COPYING. If not, see
 */
 
 (function (g) {
-  var NX = g.__nexhen;
+  var NX = g.__orbishen;
   var ACCESSOR_MODULE = 556;
   var CONCEPT_MODULE = 553;
   var HUB_CONTEXT_MODULE = 71;
@@ -26,7 +26,7 @@ along with this program; see the file COPYING. If not, see
   var HAUL_REACT_NATIVE_PS = "COfhp+aU";
   var LABELS = ["msgid_console_storage_num", "msgid_extended_storage_num"];
   var TITLE_LABELS = ["msgid_game_library", "msgid_app_library"];
-  var SYNC_TAG = "[nexHEN] folders sync ";
+  var SYNC_TAG = "[OrbisHEN] folders sync ";
   var SYNC_INTERVAL = 500;
   var ICON_TABLE = "tbl_iconinfo";
   var CONCEPT_TABLE = "tbl_concepticoninfo";
@@ -102,8 +102,8 @@ along with this program; see the file COPYING. If not, see
   var conceptPatched = false;
   var providerPatched = false;
   var labelsPatched = false;
-  var instance = g.__nexhenInstance || 0;
-  var version = g.__nexhenFoldersVersion || 0;
+  var instance = g.__orbishenInstance || 0;
+  var version = g.__orbishenFoldersVersion || 0;
   var listeners = [];
   var space = "game";
   var selectedTitleId = "";
@@ -114,9 +114,9 @@ along with this program; see the file COPYING. If not, see
   var typedSearch = "";
   var searchPoll = null;
   var searchTagged = null;
-  var folders = readFolders(g.__nexhenFolders);
+  var folders = readFolders(g.__orbishenFolders);
   var view = null;
-  var userSort = typeof g.__nexhenFolderSort === "string" ? g.__nexhenFolderSort : "";
+  var userSort = typeof g.__orbishenFolderSort === "string" ? g.__orbishenFolderSort : "";
   var sortApplied = "";
   var listFields = null;
   var guessed = null;
@@ -129,8 +129,8 @@ along with this program; see the file COPYING. If not, see
 
   log("starting on " + access.kind + ", instance " + instance + ", version " +
       version + ", sort " + (userSort || "<none>") + ", running " +
-      (g.__nexhenRunningTitle || "<none>") + ", title IDs " +
-      (g.__nexhenTitleIds ? "on" : "off"));
+      (g.__orbishenRunningTitle || "<none>") + ", title IDs " +
+      (g.__orbishenTitleIds ? "on" : "off"));
   trace("folders", NX.summary(folders));
 
   function readFolders(saved) {
@@ -214,8 +214,8 @@ along with this program; see the file COPYING. If not, see
     if (!folder)
       return "";
 
-    return HUB_BASE + space + "&nexhenFolder=" +
-           encodeURIComponent(folder.name) + "&nexhenTitles=" +
+    return HUB_BASE + space + "&orbishenFolder=" +
+           encodeURIComponent(folder.name) + "&orbishenTitles=" +
            folder.titles.join(",");
   }
 
@@ -272,8 +272,8 @@ along with this program; see the file COPYING. If not, see
     if (params && typeof params.space === "string" && params.space)
       space = params.space;
 
-    var titles = params && typeof params.nexhenTitles === "string"
-                     ? params.nexhenTitles
+    var titles = params && typeof params.orbishenTitles === "string"
+                     ? params.orbishenTitles
                      : "";
 
     if (!titles) {
@@ -284,8 +284,8 @@ along with this program; see the file COPYING. If not, see
       return;
     }
 
-    var name = typeof params.nexhenFolder === "string"
-                   ? decode(params.nexhenFolder)
+    var name = typeof params.orbishenFolder === "string"
+                   ? decode(params.orbishenFolder)
                    : "Folder";
     var key = name + "|" + titles;
 
@@ -365,7 +365,7 @@ along with this program; see the file COPYING. If not, see
   }
 
   function patchConcept(A, trusted) {
-    if (A && A.nexhen)
+    if (A && A.orbishen)
       return true;
 
     if (!isAccessor(A, "ConceptBrowseItemAccessor", trusted)) {
@@ -396,14 +396,14 @@ along with this program; see the file COPYING. If not, see
       return raw;
     };
 
-    A.nexhen = trackListeners(A, CONCEPT_TABLE);
-    conceptPatched = conceptPatched || A.nexhen;
+    A.orbishen = trackListeners(A, CONCEPT_TABLE);
+    conceptPatched = conceptPatched || A.orbishen;
 
-    return A.nexhen;
+    return A.orbishen;
   }
 
   function patchAccessor(A, trusted) {
-    if (A && A.nexhen)
+    if (A && A.orbishen)
       return true;
 
     if (!isAccessor(A, "AppBrowseItemAccessor", trusted)) {
@@ -546,8 +546,8 @@ along with this program; see the file COPYING. If not, see
     }
 
     function folderRow(index, template) {
-      var hub = HUB_BASE + space + "&nexhenFolder=" +
-                encodeURIComponent(folders[index].name) + "&nexhenTitles=" +
+      var hub = HUB_BASE + space + "&orbishenFolder=" +
+                encodeURIComponent(folders[index].name) + "&orbishenTitles=" +
                 folders[index].titles.join(",");
       var row = NX.copy(template);
       var number = String(index + 1);
@@ -735,7 +735,7 @@ along with this program; see the file COPYING. If not, see
     if (A.getItems === getItems || A.getTotalCount === getTotalCount)
       log("app list methods could not be replaced, the list stays stock");
 
-    A.nexhen = true;
+    A.orbishen = true;
     accessorPatched = true;
 
     return true;
@@ -772,7 +772,7 @@ along with this program; see the file COPYING. If not, see
     searchPoll = null;
   }
 
-  g.__nexhenSearchDone = function (text, accepted) {
+  g.__orbishenSearchDone = function (text, accepted) {
     stopSearchPoll();
 
     if (!accepted || typeof text !== "string")
@@ -793,18 +793,18 @@ along with this program; see the file COPYING. If not, see
     if (!g.console || !g.console.log || typeof g.setInterval !== "function")
       return;
 
-    var instance = g.__nexhenInstance || 0;
+    var instance = g.__orbishenInstance || 0;
     var started = Date.now();
 
     stopSearchPoll();
-    g.console.log("[nexHEN] folders search " + instance + " " + typedSearch);
+    g.console.log("[OrbisHEN] folders search " + instance + " " + typedSearch);
     searchPoll = g.setInterval(function () {
       if (Date.now() - started > SEARCH_WAIT) {
         stopSearchPoll();
         return;
       }
 
-      g.console.log("[nexHEN] folders search poll " + instance);
+      g.console.log("[OrbisHEN] folders search poll " + instance);
     }, SEARCH_POLL);
   }
 
@@ -827,13 +827,13 @@ along with this program; see the file COPYING. If not, see
     }
 
     return create(searchParts.View,
-                  {key: "nexhen-search", style: {height: 72, width: 72}},
+                  {key: "orbishen-search", style: {height: 72, width: 72}},
                   create(searchParts.Button, {
                     onPress: openSearch,
                     style: {height: "100%", width: "100%"},
                     iconId: "search",
-                    testID: "nexhen-search-icon",
-                    name: "nexhenSearchIcon",
+                    testID: "orbishen-search-icon",
+                    name: "orbishenSearchIcon",
                     accessibilitySpeakable: true,
                     accessibilityLabel: "Search",
                     legacy: false
@@ -897,7 +897,7 @@ along with this program; see the file COPYING. If not, see
     for (var i = 0; i < list.length; i++) {
       var inner = list[i] && list[i].props && list[i].props.children;
 
-      if (inner && inner.key === "nexhen-search")
+      if (inner && inner.key === "orbishen-search")
         at = i;
     }
 
@@ -932,7 +932,7 @@ along with this program; see the file COPYING. If not, see
     label: "Folder Default",
     accessibilityLabel: "Folder Default",
     enabled: true,
-    value: {fieldName: "nexhenFolder", direction: "folder"}
+    value: {fieldName: "orbishenFolder", direction: "folder"}
   };
 
   function isFolderSort(item) {
@@ -966,7 +966,7 @@ along with this program; see the file COPYING. If not, see
   function sortMenu(props) {
     var change = props.onSortChange;
 
-    if (change.nexhen) {
+    if (change.orbishen) {
       applySort(props, change.original);
 
       return withFolderSort(props, null);
@@ -981,7 +981,7 @@ along with this program; see the file COPYING. If not, see
         view = null;
 
         if (g.console && g.console.log)
-          g.console.log("[nexHEN] folders sort ");
+          g.console.log("[OrbisHEN] folders sort ");
 
         schedule();
 
@@ -996,14 +996,14 @@ along with this program; see the file COPYING. If not, see
         view = null;
 
         if (g.console && g.console.log)
-          g.console.log("[nexHEN] folders sort " + key);
+          g.console.log("[OrbisHEN] folders sort " + key);
 
         schedule();
       }
 
       return change.apply(this, arguments);
     };
-    next.onSortChange.nexhen = true;
+    next.onSortChange.orbishen = true;
     next.onSortChange.original = change;
 
     applySort(props, change);
@@ -1079,7 +1079,7 @@ along with this program; see the file COPYING. If not, see
   var rowTables = [];
 
   function spaceRows() {
-    var room = g.__nexhenTitleIds ? LABEL_ROOM : 0;
+    var room = g.__orbishenTitleIds ? LABEL_ROOM : 0;
 
     for (var i = 0; i < rowTables.length; i++) {
       var kept = rowTables[i];
@@ -1185,7 +1185,7 @@ along with this program; see the file COPYING. If not, see
   }
 
   function labelText(id) {
-    var versions = g.__nexhenVersions;
+    var versions = g.__orbishenVersions;
 
     return versions && typeof versions[id] === "string"
                ? id + "  v" + versions[id] : id;
@@ -1232,7 +1232,7 @@ along with this program; see the file COPYING. If not, see
   }
 
   function tileLabel(View, testID, React, make, children) {
-    if (!g.__nexhenTitleIds || typeof make !== "function" || !React ||
+    if (!g.__orbishenTitleIds || typeof make !== "function" || !React ||
         typeof React.useState !== "function")
       return null;
 
@@ -1258,7 +1258,7 @@ along with this program; see the file COPYING. If not, see
     }
 
     tiles.push(make(focusLabelFor(React, make),
-                    {key: "nexhen-title-id", tile: match[2], id: id,
+                    {key: "orbishen-title-id", tile: match[2], id: id,
                      View: View, Text: Text}));
 
     return tiles;
@@ -1318,7 +1318,7 @@ along with this program; see the file COPYING. If not, see
   function hideTabs(React) {
     var create = React && React.createElement;
 
-    if (typeof create !== "function" || create.nexhen)
+    if (typeof create !== "function" || create.orbishen)
       return;
 
     var wrapped = function (type, props) {
@@ -1340,22 +1340,22 @@ along with this program; see the file COPYING. If not, see
           }
 
           if (props.open && typeof props.onClose === "function" &&
-              !props.onClose.nexhen) {
+              !props.onClose.orbishen) {
             var onClose = props.onClose;
             var tracked = NX.copy(props);
             var menuCloseArgs = Array.prototype.slice.call(arguments);
 
-            if (!onClose.nexhenClose) {
-              onClose.nexhenClose = function () {
+            if (!onClose.orbishenClose) {
+              onClose.orbishenClose = function () {
                 if (optionsOpenFor && !optionsClosedAt)
                   optionsClosedAt = Date.now();
 
                 return onClose.apply(this, arguments);
               };
-              onClose.nexhenClose.nexhen = true;
+              onClose.orbishenClose.orbishen = true;
             }
 
-            tracked.onClose = onClose.nexhenClose;
+            tracked.onClose = onClose.orbishenClose;
             menuCloseArgs[1] = tracked;
 
             return create.apply(this, menuCloseArgs);
@@ -1384,8 +1384,8 @@ along with this program; see the file COPYING. If not, see
           selectedTitleId = playTitle;
           once("play|" + playTitle, "play button for " + playTitle);
 
-          if (playTitle === g.__nexhenRunningTitle) {
-            var label = g.__nexhenRunningMedia ? "Close Media" : "Close Game";
+          if (playTitle === g.__orbishenRunningTitle) {
+            var label = g.__orbishenRunningMedia ? "Close Media" : "Close Game";
             var relabeledArgs = Array.prototype.slice.call(arguments);
 
             relabeledArgs[1] = relabeled(props, label);
@@ -1467,7 +1467,7 @@ along with this program; see the file COPYING. If not, see
       return create.apply(this, arguments);
     };
 
-    wrapped.nexhen = true;
+    wrapped.orbishen = true;
 
     try {
       React.createElement = wrapped;
@@ -1484,7 +1484,7 @@ along with this program; see the file COPYING. If not, see
   function patchProvider(Context) {
     var React = NX.react([HAUL_REACT]);
 
-    if (Context && Context.nexhen)
+    if (Context && Context.orbishen)
       return true;
 
     if (!Context || !React || !Context.Provider) {
@@ -1508,7 +1508,7 @@ along with this program; see the file COPYING. If not, see
     if (Context.Provider === Real)
       log("hub context Provider could not be replaced");
 
-    Context.nexhen = true;
+    Context.orbishen = true;
     providerPatched = true;
     hideTabs(React);
 
@@ -1516,7 +1516,7 @@ along with this program; see the file COPYING. If not, see
   }
 
   function patchLabels(I18n) {
-    if (I18n && I18n.t && I18n.t.nexhen)
+    if (I18n && I18n.t && I18n.t.orbishen)
       return true;
 
     if (!I18n || typeof I18n.t !== "function") {
@@ -1540,8 +1540,8 @@ along with this program; see the file COPYING. If not, see
 
       if ((PLAY_LABELS[text] || PLAY_KEYS[key]) &&
           (space === "game" || space === "media")) {
-        if (selectionIsRunning(g.__nexhenRunningTitle))
-          return g.__nexhenRunningMedia ? "Close Media" : "Close Game";
+        if (selectionIsRunning(g.__orbishenRunningTitle))
+          return g.__orbishenRunningMedia ? "Close Media" : "Close Game";
       }
 
       if (active && TITLE_LABELS.indexOf(key) !== -1)
@@ -1553,7 +1553,7 @@ along with this program; see the file COPYING. If not, see
       return active.name;
     };
 
-    wrapped.nexhen = true;
+    wrapped.orbishen = true;
     I18n.t = wrapped;
     labelsPatched = true;
 
@@ -1576,7 +1576,7 @@ along with this program; see the file COPYING. If not, see
   }
 
   function closeRunningPlay(meta) {
-    var running = g.__nexhenRunningTitle;
+    var running = g.__orbishenRunningTitle;
 
     if (!running || !meta || !meta.buttons || typeof meta.buttons.length !== "number")
       return meta;
@@ -1596,7 +1596,7 @@ along with this program; see the file COPYING. If not, see
 
         closing.action = NX.copy(button.action);
         closing.action.params = NX.copy(button.action.params);
-        closing.action.params.url = url + "&nexhenClose=1";
+        closing.action.params.url = url + "&orbishenClose=1";
         button = closing;
         changed = true;
       }
@@ -1621,7 +1621,7 @@ along with this program; see the file COPYING. If not, see
     if (typeof original !== "function")
       return false;
 
-    if (original.nexhen)
+    if (original.orbishen)
       return true;
 
     var wrapped = function () {
@@ -1638,7 +1638,7 @@ along with this program; see the file COPYING. If not, see
       });
     };
 
-    wrapped.nexhen = true;
+    wrapped.orbishen = true;
 
     Object.defineProperty(exports, "getPlayMetadata", {
       configurable: true,
@@ -1668,31 +1668,31 @@ along with this program; see the file COPYING. If not, see
     if (!linking || typeof linking.openURL !== "function")
       return false;
 
-    if (linking.openURL.nexhen)
+    if (linking.openURL.orbishen)
       return true;
 
     var open = linking.openURL;
     var wrapped = function (url) {
       var closing = typeof url === "string" &&
-                    (url.indexOf("nexhenClose=1") !== -1 ||
-                     (g.__nexhenRunningTitle &&
-                      optionsOpenFor === g.__nexhenRunningTitle &&
+                    (url.indexOf("orbishenClose=1") !== -1 ||
+                     (g.__orbishenRunningTitle &&
+                      optionsOpenFor === g.__orbishenRunningTitle &&
                       (!optionsClosedAt || Date.now() - optionsClosedAt < 1500) &&
-                      url === LAUNCH_URI + g.__nexhenRunningTitle));
+                      url === LAUNCH_URI + g.__orbishenRunningTitle));
 
       if (closing) {
         once("closing|" + url, "closing the running game from " + url);
 
-        if (nativeApp && g.__nexhenRunningTitle) {
+        if (nativeApp && g.__orbishenRunningTitle) {
           try {
-            return Promise.resolve(nativeApp.killApp(g.__nexhenRunningTitle));
+            return Promise.resolve(nativeApp.killApp(g.__orbishenRunningTitle));
           } catch (e) {
             log("killApp failed: " + e);
           }
         }
 
         if (g.console && g.console.log)
-          g.console.log("[nexHEN] folders close game");
+          g.console.log("[OrbisHEN] folders close game");
 
         return Promise.resolve(true);
       }
@@ -1700,7 +1700,7 @@ along with this program; see the file COPYING. If not, see
       return open.apply(this, arguments);
     };
 
-    wrapped.nexhen = true;
+    wrapped.orbishen = true;
     linking.openURL = wrapped;
 
     return linking.openURL === wrapped;
@@ -1730,7 +1730,7 @@ along with this program; see the file COPYING. If not, see
     if (typeof original !== "function")
       return false;
 
-    if (original.nexhen)
+    if (original.orbishen)
       return true;
 
     var wrapped = function () {
@@ -1749,7 +1749,7 @@ along with this program; see the file COPYING. If not, see
       return text ? text + " | " + found : found;
     };
 
-    wrapped.nexhen = true;
+    wrapped.orbishen = true;
 
     Object.defineProperty(exports, "getSortFilterHeader", {
       configurable: true,
@@ -1765,7 +1765,7 @@ along with this program; see the file COPYING. If not, see
   NX.watch("useTileOptionsMenu", guarded("tile options", function (exports) {
     var original = exports && exports.useTileOptionsMenu;
 
-    if (original && original.nexhen)
+    if (original && original.orbishen)
       return true;
 
     if (typeof original !== "function")
@@ -1794,7 +1794,7 @@ along with this program; see the file COPYING. If not, see
       return out;
     };
 
-    wrapped.nexhen = true;
+    wrapped.orbishen = true;
     exports.useTileOptionsMenu = wrapped;
 
     if (exports.useTileOptionsMenu !== wrapped)
@@ -1874,10 +1874,10 @@ along with this program; see the file COPYING. If not, see
   }
 
   (function () {
-    var current = g.__nexhenRunningTitle;
+    var current = g.__orbishenRunningTitle;
 
     try {
-      Object.defineProperty(g, "__nexhenRunningTitle", {
+      Object.defineProperty(g, "__orbishenRunningTitle", {
         configurable: true,
         get: function () {
           return current;
@@ -1897,10 +1897,10 @@ along with this program; see the file COPYING. If not, see
   })();
 
   (function () {
-    var shown = !!g.__nexhenTitleIds;
+    var shown = !!g.__orbishenTitleIds;
 
     try {
-      Object.defineProperty(g, "__nexhenTitleIds", {
+      Object.defineProperty(g, "__orbishenTitleIds", {
         configurable: true,
         get: function () {
           return shown;
@@ -2157,7 +2157,7 @@ along with this program; see the file COPYING. If not, see
     return best;
   }
 
-  g.__nexhenFoldersSync = function (saved, next) {
+  g.__orbishenFoldersSync = function (saved, next) {
     version = next;
     folders = readFolders(saved);
     view = null;

@@ -16,9 +16,9 @@ along with this program; see the file COPYING. If not, see
 <http://www.gnu.org/licenses/>.
 -->
 
-# nexHEN toolbox
+# OrbisHEN toolbox
 
-The ★ nexHEN Toolbox lives in the system Settings and the quick menu. On PS4 the quick menu also has shortcuts straight to Toolbox, Payloads, Plugins, Cheats, Package Installer and Configuration. Defaults and the `config.ini` keys behind each option are in [configuration.md](configuration.md#configini).
+The ★ OrbisHEN Toolbox lives in the system Settings and the quick menu. On PS4 the quick menu also has shortcuts straight to Toolbox, Payloads, Plugins, Cheats, Package Installer and Configuration. Defaults and the `config.ini` keys behind each option are in [configuration.md](configuration.md#configini).
 
 - [Pages](#pages)
 - [Configuration](#configuration)
@@ -31,7 +31,7 @@ The ★ nexHEN Toolbox lives in the system Settings and the quick menu. On PS4 t
 
 ## Pages
 
-- **Package Installer**: every package found, grouped by where it is ([where nexHEN looks](configuration.md#where-nexhen-looks-for-files))
+- **Package Installer**: every package found, grouped by where it is ([where OrbisHEN looks](configuration.md#where-orbishen-looks-for-files))
   - **Install All**: installs every package in that group
   - Each package: press to install or queue it; its row shows Queued, Installing with progress, Paused, Installed (press to install again) or Install failed (press to retry)
   - The address to upload a package or add a link from a browser
@@ -40,18 +40,18 @@ The ★ nexHEN Toolbox lives in the system Settings and the quick menu. On PS4 t
     - Each entry: remove it with Square
 - **Payloads**
   - **Installed Payloads**: every payload found; press one to start or stop it
-  - **Load at Startup**: press a payload to load it whenever nexHEN loads; reorder with L1 and R1
+  - **Load at Startup**: press a payload to load it whenever OrbisHEN loads; reorder with L1 and R1
 - **Plugins**: every plugin found; press one to load or unload it in the running game
   - **Plugin Autoload**: pick **Every title** or an installed game, then press a plugin to load it by itself when that title starts
 - **Cheats**: the cheats for the running game; press one to turn it on or off, switch cheat files with L1 and R1
-  - **Cheat Source**: etaHEN, GoldHEN or OnionHEN (the HEN Cheats Collection). The PS4 skips PS5 titles; the PS5 gets cheats for both consoles
+  - **Cheat Source**: etaHEN, GoldHEN or OnionHEN (the HEN Cheats Collection). Only PS4 titles' cheats are shown
   - **Download Cheats**: the latest cheats for the running game. On PS4, cheats already in `/data/GoldHEN/cheats` are read too
   - **Download All Cheats**: every cheat there is, no game needed
 - **Configuration**: [Services](#services), [Game Overlay](#game-overlay), [System](#system), [Date and Time](#date-and-time), [Controller Shortcuts](#controller-shortcuts), [Debug](#debug)
 - **Debug Settings**: the console's own debug settings, behind a one-time warning
-- **Update nexHEN**: downloads `nexHEN-PS4.elf` or `nexHEN-PS5.elf` from the latest GitHub release and loads it only when its version and build are newer than the running one (needs the ELF Loader on)
-  - Once per boot nexHEN checks the latest release in the background and shows a notification when it is newer than the running one
-  - The download is kept as `/data/nexHEN/latest.elf`. Each time nexHEN loads, it starts that file instead if it is newer, and deletes it if it is older, so a build you send yourself is never replaced by a stale one
+- **Update OrbisHEN**: downloads `OrbisHEN-PS4.elf` from the latest GitHub release and loads it only when its version and build are newer than the running one (needs the ELF Loader on)
+  - Once per boot OrbisHEN checks the latest release in the background and shows a notification when it is newer than the running one
+  - The download is kept as `/data/OrbisHEN/latest.elf`. Each time OrbisHEN loads, it starts that file instead if it is newer, and deletes it if it is older, so a build you send yourself is never replaced by a stale one
 - **About**: version and build
   - **Credits**, **Testers**, **References**
   - **Support**: QR codes to donate, report issues and join the Discord
@@ -60,7 +60,7 @@ The ★ nexHEN Toolbox lives in the system Settings and the quick menu. On PS4 t
 
 ### Services
 
-A switch for each service in the [README](../README.md#services); each one starts with nexHEN while it is on.
+A switch for each service in the [README](../README.md#services); each one starts with OrbisHEN while it is on.
 
 ### Game Overlay
 
@@ -96,8 +96,8 @@ A switch for each service in the [README](../README.md#services); each one start
 | Mount USB and External Drives | Makes connected drives available to apps |
 | Show Title IDs on Home Screen | Title ID on each game tile |
 | Hide PSN Tiles on Home Screen | PS4 only: removes What's New, PlayStation Store and Live from PlayStation from the home row, Friends, Events, Messages and Party from the top bar, the "Sign in to PlayStation Network" message, Friends, Online Status, Broadcast, Party and Share Play from the quick menu, the account section and Purchased from the Library, and System Software Update, Notifications When Friends Go Online, Saved Data in Online Storage, Auto-Upload and Transfer Data from Another PS4 from Settings |
-| Close Disc Player on Load | Closes the disc player once nexHEN has loaded from it |
-| Eject Disc on Load | Ejects the disc nexHEN was loaded from |
+| Close Disc Player on Load | Closes the disc player once OrbisHEN has loaded from it |
+| Eject Disc on Load | Ejects the disc OrbisHEN was loaded from |
 | Remote Play | Pair a phone, PC or handheld with the console |
 | Debug Menu | Off, Mini Menu or Full Menu of the console's own debug menu |
 
@@ -107,7 +107,7 @@ A switch for each service in the [README](../README.md#services); each one start
 | --- | --- |
 | Update Date and Time | Sets the clock now from the chosen source |
 | Update Source | Network (time1.google.com) or Fake Date (2025/01/01) |
-| Update at Startup | Sets the clock every time nexHEN loads |
+| Update at Startup | Sets the clock every time OrbisHEN loads |
 
 ### Controller Shortcuts
 
@@ -123,5 +123,5 @@ Both take Off, Hold Share / Create or Tap Share / Create; PS4 also has Double-ta
 | Option | What it does |
 | --- | --- |
 | Close Running App | Closes the app in the foreground |
-| Reload ShellUI | Reloads ShellUI with nexHEN in it |
-| Restart Daemon | Restarts nexHEN while keeping service payloads running |
+| Reload ShellUI | Reloads ShellUI with OrbisHEN in it |
+| Restart Daemon | Restarts OrbisHEN while keeping service payloads running |

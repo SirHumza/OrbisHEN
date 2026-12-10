@@ -44,8 +44,8 @@ extern const uint8_t _binary_elfldr_elf_xz_end[];
 #define CONNECT_ATTEMPTS 50
 #endif
 
-extern const uint8_t _binary_nexHEN_elf_xz_start[];
-extern const uint8_t _binary_nexHEN_elf_xz_end[];
+extern const uint8_t _binary_OrbisHEN_elf_xz_start[];
+extern const uint8_t _binary_OrbisHEN_elf_xz_end[];
 
 __attribute__((used, retain)) static const char platform_marker[] =
     "\"platform\":\"" PLATFORM_NAME "\",\"version\":\"" HEN_VERSION
@@ -96,7 +96,7 @@ static int connect_loader(int attempts) {
 
 #ifdef __ORBIS__
 static void mark_stub_loader(uint8_t *elf, size_t size) {
-  static const char flag[] = "NEXHEN_STUB_LOADER=0";
+  static const char flag[] = "ORBISHEN_STUB_LOADER=0";
   const size_t length = sizeof(flag) - 1;
 
   for (size_t i = 0; i + length <= size; i++) {
@@ -160,7 +160,7 @@ static int send_all(int fd, const uint8_t *data, size_t size) {
 
 int main(void) {
   size_t in_size =
-      (size_t)(_binary_nexHEN_elf_xz_end - _binary_nexHEN_elf_xz_start);
+      (size_t)(_binary_OrbisHEN_elf_xz_end - _binary_OrbisHEN_elf_xz_start);
   size_t out_size = UNPACKED_ELF_SIZE;
   uint8_t *elf = mmap(NULL, out_size, PROT_READ | PROT_WRITE,
                       MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
@@ -175,7 +175,7 @@ int main(void) {
     return 1;
   }
 
-  result = unpack(_binary_nexHEN_elf_xz_start, in_size, elf, out_size);
+  result = unpack(_binary_OrbisHEN_elf_xz_start, in_size, elf, out_size);
 
   if (result) {
     say(STUB_TAG "unpack failed, code %d\n", result);
