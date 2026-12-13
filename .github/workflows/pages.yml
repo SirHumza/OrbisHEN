@@ -1,6 +1,8 @@
 # Publishes the static host in host/ to GitHub Pages.
 #
 # Setup, once: repository Settings -> Pages -> Source: GitHub Actions.
+# (The site has been created with build_type=workflow; the Actions token
+# cannot create it itself, so this stays a repository setting.)
 # The site is then served from the repository root URL, e.g.
 #   https://sirhumza.github.io/OrbisHEN/
 # The artifact root is host/, so that URL maps to host/index.html; every link
@@ -38,11 +40,6 @@ jobs:
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
-        with:
-          # First run: turn Pages on with "GitHub Actions" as the source.
-          # If the repository policy forbids that, set it once by hand:
-          # Settings -> Pages -> Source: GitHub Actions.
-          enablement: true
 
       - name: Upload host/
         uses: actions/upload-pages-artifact@v3
