@@ -1,0 +1,147 @@
+<!doctype html>
+<html class="host" lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#04070d" />
+    <title>orbisHEN Host — compatibility &amp; credits</title>
+    <link rel="icon" href="logo_small.png" />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      .doc { max-width: 820px; margin: 0 auto; padding: 86px 24px 64px; }
+      .doc h1 { font-size: 30px; margin: 0 0 6px; color: #e9f3ff; }
+      .doc h1 span { color: #4da3ff; }
+      .doc h2 { font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
+                color: #6f8dae; margin: 34px 0 10px; }
+      .doc p, .doc li, .doc td, .doc th { color: #9fb2c9; font-size: 13px; line-height: 1.65; }
+      .doc a { color: #72b6ff; }
+      .doc code { color: #c9dcf2; font-size: 12px; }
+      .doc table { width: 100%; border-collapse: collapse; margin: 8px 0 4px; }
+      .doc th, .doc td { text-align: left; vertical-align: top;
+                         padding: 8px 10px; border-bottom: 1px solid #1b2634; }
+      .doc th { color: #c8d9ec; font-weight: 600; font-size: 12px; }
+      .doc .ok { color: #7fd0a0; }
+      .doc .warn { color: #d8c07f; }
+      .doc .no { color: #d08a7f; }
+      .doc .back { display: inline-block; margin-bottom: 26px;
+                   font: 11px/1.4 Consolas, monospace; letter-spacing: .1em;
+                   text-transform: uppercase; }
+      .doc .note { padding: 12px 14px; border: 1px solid #2a3a4e;
+                   border-radius: 8px; background: rgba(8, 15, 24, .6); }
+    </style>
+  </head>
+  <body>
+    <div class="glow glow-a"></div>
+    <div class="grid"></div>
+    <main class="doc">
+      <a class="back" href="index.html">&larr; back to the host</a>
+
+      <h1>orbis<span>HEN</span> Host</h1>
+      <p>
+        A static browser launcher for orbisHEN. It detects the console firmware,
+        runs an exploit chain that exists for that firmware, and loads orbisHEN.
+        Nothing is installed and nothing persists after a reboot.
+      </p>
+
+      <h2>Compatibility</h2>
+      <table>
+        <thead>
+          <tr><th>PS4 firmware</th><th>Chain</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>9.00</td>
+            <td>PSFree + Lapse</td>
+            <td><span class="warn">Code-complete, not hardware-tested here</span></td>
+          </tr>
+          <tr>
+            <td>12.00 · 12.02 · 12.50 · 12.52<br />
+                13.00 · 13.02 · 13.04 · 13.50 · 13.52<br />
+                14.00 · 14.02</td>
+            <td>afterglow</td>
+            <td><span class="ok">Chain tested on hardware by its authors</span></td>
+          </tr>
+          <tr>
+            <td>14.04 and anything else</td>
+            <td>—</td>
+            <td><span class="no">Refused before the kernel is touched</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p class="note">
+        The exploit chains are hardware-tested by their authors. Loading
+        <em>this exact orbisHEN build</em> through them has not been tested on
+        hardware here. The payload is orbisHEN's own binary apart from a
+        five-byte jump, and it only needs the privileges both chains already
+        grant — but that is reasoning, not a test. Treat the first run as
+        unverified.
+      </p>
+
+      <p>
+        orbisHEN supports PS4 4.74–14.04 once it is running. That is the range
+        its kernel patches know; it does not create a browser exploit for
+        firmware that has none. This host only offers firmware whose exploit
+        chain it actually carries.
+      </p>
+
+      <h2>The payload</h2>
+      <p>
+        <code>orbishen.bin</code> is orbisHEN's <code>output/payload.bin</code>
+        with <code>E9 00 00 00 00</code> (a jump to the next instruction) in
+        front. The image is position independent, so the jump simply lands on
+        its original entry point. The afterglow loader requires a raw payload to
+        start with <code>E9</code>; the 9.00 loader enters at offset 0 and
+        follows the same jump.
+      </p>
+      <p>
+        The payload is self-contained: it unpacks orbisHEN and elfldr from
+        inside itself, starts elfldr, and sends orbisHEN to it on port 9021.
+        Build, size and SHA-256 are recorded in
+        <code>payload.build.json</code>. The wrapper is
+        <code>tools/make-payload.sh</code>.
+      </p>
+
+      <h2>Credits</h2>
+      <ul>
+        <li><strong>orbisHEN</strong> — SirHumza,
+          <a href="https://github.com/SirHumza/OrbisHEN">github.com/SirHumza/OrbisHEN</a>;
+          descended from ItsJokerZz's
+          <a href="https://github.com/ItsJokerZz/nexHEN">nexHEN</a>. GPL-3.0.</li>
+        <li><strong>PSFree + Lapse</strong> — anonymous and contributors,
+          <a href="https://github.com/Al-Azif/psfree-lapse">Al-Azif/psfree-lapse</a>.
+          AGPL-3.0.</li>
+        <li><strong>afterglow</strong> — well0nez, m0zz,
+          <a href="https://github.com/well0nez/afterglow-web">well0nez/afterglow-web</a>.
+          AGPL-3.0.</li>
+        <li><strong>raw13g</strong> — <code>jb.js</code>, <code>ps4_offsets.js</code>,
+          page scaffolding, MIT.</li>
+        <li><strong>slopkit</strong> — jordyidk; the WebKit primitive that
+          <code>core.js</code>, <code>mem.js</code> and <code>int64.js</code>
+          descend from. No license file upstream; provenance is recorded in
+          <code>TECHNICAL.md</code>.</li>
+      </ul>
+      <p>
+        The full list, including the PS4 patch lineage and every tester, is in
+        <a href="CREDITS.md">CREDITS.md</a>. The 9.00 route's own changes are
+        listed in <a href="9.00/about.html">9.00/about.html</a>.
+      </p>
+
+      <h2>Licenses</h2>
+      <p>
+        This host's original files are AGPL-3.0 (<a href="LICENSE">LICENSE</a>).
+        <code>jb.js</code> and <code>ps4_offsets.js</code> are MIT
+        (<a href="LICENSE-raw13g">LICENSE-raw13g</a>). The 9.00 route and
+        afterglow are AGPL-3.0. orbisHEN and its logo are GPL-3.0. The complete
+        corresponding source of this site is this repository.
+      </p>
+
+      <h2>Before you run it</h2>
+      <p>
+        This is a kernel exploit. A failed kernel attempt can hang the console
+        and lose unsaved progress. Save your game first, and use it only on
+        hardware you own.
+      </p>
+    </main>
+  </body>
+</html>

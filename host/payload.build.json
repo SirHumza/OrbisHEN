@@ -1,0 +1,12 @@
+{
+  "name": "orbisHEN",
+  "version": "v1.10",
+  "build": "82",
+  "source": "OrbisHEN build output (source/bootstrapper, payload.bin)",
+  "source_sha256": "b3d1375af8c1159aa73cea91b8f7f709ffc0a4d26cc915ed57e5c80c56868dde",
+  "source_size": 1785280,
+  "wrapper": "e9 00 00 00 00 (jmp +0)",
+  "file": "orbishen.bin",
+  "sha256": "c2bb1947f63493356bf3de593ea4889d7dd1159dd104bc78872aee925a263d75",
+  "size": 1785285
+}

@@ -1,0 +1,54 @@
+# Publishes the static host in host/ to GitHub Pages.
+#
+# Setup, once: repository Settings -> Pages -> Source: GitHub Actions.
+# The site is then served from the repository root URL, e.g.
+#   https://sirhumza.github.io/OrbisHEN/
+# The artifact root is host/, so that URL maps to host/index.html; every link
+# in the site is relative and keeps working under the project path.
+name: Host
+
+on:
+  push:
+    branches:
+      - release
+      - main
+    paths:
+      - "host/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+        with:
+          # First run: turn Pages on with "GitHub Actions" as the source.
+          # If the repository policy forbids that, set it once by hand:
+          # Settings -> Pages -> Source: GitHub Actions.
+          enablement: true
+
+      - name: Upload host/
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: host
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>orbisHEN 9.00 — source &amp; license</title>
+    <link rel="icon" href="../logo_small.png" />
+    <link rel="stylesheet" href="../style.css" />
+    <style>
+      .license-page { max-width: 760px; margin: 0 auto; padding: 72px 24px 48px; }
+      .license-page h1 { font-size: 30px; margin: 0 0 6px; color: #e9f3ff; }
+      .license-page h1 span { color: #4da3ff; }
+      .license-page h2 { font-size: 13px; letter-spacing: .13em; text-transform: uppercase; color: #6f8dae; margin: 30px 0 8px; }
+      .license-page p, .license-page li { color: #9fb2c9; font-size: 13px; line-height: 1.65; }
+      .license-page a { color: #72b6ff; }
+      .license-page code { color: #c9dcf2; font-size: 12px; }
+      .license-page ul { padding-left: 18px; }
+      .license-page .back { display: inline-block; margin-bottom: 26px; font: 11px/1.4 Consolas, monospace; letter-spacing: .1em; text-transform: uppercase; }
+    </style>
+  </head>
+  <body>
+    <div class="glow glow-a"></div>
+    <div class="grid"></div>
+    <main class="license-page">
+      <a class="back" href="index.html">&larr; back to the 9.00 host</a>
+      <h1>orbis<span>HEN</span> 9.00 route</h1>
+      <p>
+        This route uses <strong>PSFree</strong> and <strong>Lapse</strong> by
+        anonymous and contributors. Both are free software under the
+        GNU Affero General Public License, version 3 or later.
+      </p>
+
+      <h2>Source code</h2>
+      <ul>
+        <li><a href="./index.html">index.html</a> — branded entry page (modified)</li>
+        <li><a href="./alert.mjs">alert.mjs</a> — error reporting and module bootstrap</li>
+        <li><a href="./psfree.mjs">psfree.mjs</a> — PSFree WebKit exploit</li>
+        <li><a href="./lapse.mjs">lapse.mjs</a> — Lapse kernel exploit and orbisHEN loader (modified)</li>
+        <li><a href="./config.mjs">config.mjs</a>, <a href="./send.mjs">send.mjs</a></li>
+        <li><a href="./module/">module/</a> — exploit support modules</li>
+        <li><a href="./lapse/ps4/">lapse/ps4/</a> — firmware kernel parameters</li>
+        <li><a href="./rop/ps4/">rop/ps4/</a> — firmware ROP chains</li>
+        <li><a href="./kpatch/">kpatch/</a> — kernel patch sources (900.c is used)</li>
+        <li><a href="./LICENSE">LICENSE</a> — GNU AGPL-3.0</li>
+      </ul>
+
+      <h2>Changes for this host</h2>
+      <ul>
+        <li><code>lapse.mjs</code>: installs an additional <code>kexec</code> gate at syscall 11 after the Lapse kernel patch. It was added for an earlier payload that entered the kernel through the classic SDK syscall; the current orbisHEN bootstrapper loads itself through elfldr and does not use it. It is left in place so the route stays the one that was exercised.</li>
+        <li><code>lapse.mjs</code>: the payload loader now fetches <code>../orbishen.bin</code>, maps it RWX, copies the full image, and starts it with <code>pthread_create</code> instead of waiting on port 9020.</li>
+        <li><code>index.html</code>: replaced the upstream PSFree page with the orbisHEN launch screen and a firmware 9.00 gate.</li>
+        <li><code>fonts/</code>: removed from this deployment; this page does not use them.</li>
+      </ul>
+
+      <h2>Corresponding source</h2>
+      <p>
+        The complete source of this deployment, including these changes, is
+        published at
+        <a href="https://github.com/SirHumza/OrbisHEN">github.com/SirHumza/nexhen</a>.
+        PSFree/Lapse upstream: <a href="https://github.com/Al-Azif/psfree-lapse">github.com/Al-Azif/psfree-lapse</a>.
+      </p>
+      <p>
+        PSFree and Lapse are distributed in the hope that they will be useful,
+        but WITHOUT ANY WARRANTY; without even the implied warranty of
+        MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+        <a href="./LICENSE">AGPL-3.0 license</a> for details.
+      </p>
+    </main>
+  </body>
+</html>

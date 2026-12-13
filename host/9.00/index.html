@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en" manifest="../cache-900.appcache">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#04070d" />
+    <title>orbisHEN — PS4 9.00</title>
+    <meta
+      name="description"
+      content="PSFree + Lapse browser exploit and automatic orbisHEN load for PS4 firmware 9.00."
+    />
+    <link rel="icon" href="../logo_small.png" />
+    <link rel="stylesheet" href="../style.css" />
+    <style>
+      .run-hero { max-width: 760px; }
+      .run-title { font-size: 54px; }
+      .run-panel { max-width: 740px; margin-top: 18px; }
+      .run-panel .fw-value { font-size: 18px; }
+      .run-panel .fw-note { margin-bottom: 10px; }
+      #console {
+        display: block;
+        height: 176px;
+        margin: 12px 0 0;
+        padding: 11px 13px;
+        overflow: auto;
+        border: 1px solid rgba(80, 125, 175, 0.2);
+        border-radius: 9px;
+        background: rgba(2, 6, 12, 0.72);
+        color: #8ea6c3;
+        font: 11px/1.55 Consolas, "DejaVu Sans Mono", monospace;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      #console:empty:before {
+        content: "The exploit log appears here.";
+        color: #4f6076;
+      }
+      .run-note {
+        min-height: 16px;
+        margin: 10px 0 0;
+        color: #6f8098;
+        font-size: 11.5px;
+        line-height: 1.45;
+        text-align: center;
+      }
+      .run-back {
+        display: inline-block;
+        margin-top: 14px;
+        color: #5f85ad;
+        font: 10px/1.4 Consolas, "DejaVu Sans Mono", monospace;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      .run-back:hover { color: #9dccff; }
+      @media (max-width: 760px) {
+        .run-title { font-size: 42px; }
+        .run-panel { padding: 15px 15px 13px; }
+        #console { height: 150px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="glow glow-a"></div>
+    <div class="glow glow-b"></div>
+    <div class="grid"></div>
+
+    <header class="top">
+      <div class="top-inner">
+        <a class="brand" href="../index.html">
+          <img src="../logo_small.png" alt="" width="30" height="30" />
+          <span class="brand-name">orbis<b>HEN</b></span>
+        </a>
+        <div class="top-status">
+          <span class="dot"></span>
+          <span class="top-host">PS4 9.00</span>
+          <span class="top-fw">PSFree + Lapse</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="stage">
+      <div class="hero run-hero">
+        <div class="mark-wrap">
+          <div class="mark-ring"></div>
+          <img class="mark" src="../logo.png" alt="orbisHEN" width="84" height="84" />
+        </div>
+
+        <h1 class="run-title">orbis<span>HEN</span></h1>
+        <p class="tagline">PSFree + Lapse &middot; automatic enabler load</p>
+
+        <section class="panel run-panel" aria-live="polite">
+          <div class="panel-head">
+            <span class="label">PS4 9.00</span>
+            <span class="pill pill-wait" id="statePill">CHECKING</span>
+          </div>
+          <p class="fw-value" id="stateMain">Reading your console&hellip;</p>
+          <p class="fw-note" id="stateSub">
+            This page only starts on a PS4 with firmware 9.00.
+          </p>
+
+          <pre id="console"></pre>
+          <p class="run-note" id="runNote">
+            Keep this tab open. orbisHEN restarts ShellUI when it loads.
+          </p>
+        </section>
+
+        <div class="trust">
+          <span>PSFree WebKit</span>
+          <i></i>
+          <span>Lapse kernel</span>
+          <i></i>
+          <span>Nothing installed</span>
+        </div>
+
+        <a class="run-back" href="../index.html">&larr; back to the host</a>
+      </div>
+    </main>
+
+    <script>
+      (function () {
+        var pill = document.getElementById("statePill");
+        var main = document.getElementById("stateMain");
+        var sub = document.getElementById("stateSub");
+        var note = document.getElementById("runNote");
+
+        function setPill(text, cls) {
+          pill.textContent = text;
+          pill.className = "pill " + cls;
+        }
+
+        function fail(title, message) {
+          setPill("NOT STARTED", "pill-warn");
+          main.textContent = title;
+          sub.textContent = message;
+          note.textContent = "Open the host page on a PS4 9.00 to use this route.";
+          window.__orbishenStart = false;
+        }
+
+        var ua = "";
+        try { ua = navigator.userAgent || ""; } catch (e) {}
+
+        var m = /PlayStation 4[\/ ](\d+)\.(\d+)/i.exec(ua);
+        if (!m) {
+          fail(
+            "Open this on a PS4",
+            "The browser user agent does not look like a PlayStation 4."
+          );
+          return;
+        }
+
+        var fw = m[1] + "." + m[2];
+        if (fw !== "9.00") {
+          fail(
+            "PS4 " + fw + " is not covered here",
+            "This page is only built for 9.00. The main host covers 9.00 and 12.00 - 14.02."
+          );
+          return;
+        }
+
+        window.__orbishenStart = true;
+        setPill("STARTING", "pill-ok");
+        main.textContent = "Loading orbisHEN\u2026";
+        sub.textContent =
+          "PSFree is preparing the WebKit primitive. Do not close the browser.";
+        note.textContent =
+          "If the browser hangs, hold the PS button and close the browser, then reload this page.";
+
+        window.__orbishenLoadFailed = function () {
+          setPill("LOAD FAILED", "pill-bad");
+          main.textContent = "The exploit page failed to load";
+          sub.textContent =
+            "Reload the page. If it keeps failing, clear the browser cache.";
+          note.textContent = "Nothing was changed on the console.";
+        };
+      })();
+    </script>
+    <script type="module">
+      if (window.__orbishenStart) {
+        import("./alert.mjs").catch(function () {
+          if (window.__orbishenLoadFailed) window.__orbishenLoadFailed();
+        });
+      }
+    </script>
+  </body>
+</html>
